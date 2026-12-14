@@ -10,7 +10,10 @@ services:
       - "5435:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init:/docker-entrypoint-initdb.d
+      - ./database/init/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/init/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      # As migrações também precisam rodar em banco novo, depois do seed.
+      - ./database/migrations/01_v4_lifecycle.sql:/docker-entrypoint-initdb.d/03_v4_lifecycle.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
