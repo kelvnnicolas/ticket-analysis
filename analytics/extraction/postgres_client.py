@@ -1,9 +1,27 @@
+import os
+from pathlib import Path
+
 import pandas as pd
 from sqlalchemy import create_engine
 
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+
+
+def database_url():
+    """DATABASE_URL do ambiente ou, na falta dela, do .env na raiz do repo."""
+    if os.environ.get("DATABASE_URL"):
+        return os.environ["DATABASE_URL"]
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
+            key, _, value = line.partition("=")
+            if key.strip() == "DATABASE_URL":
+                return value.strip()
+    raise RuntimeError("DATABASE_URL não definida: copie .env.example para .env")
+
+
 class PostgresExtractor:
-    def __init__(self, db_url="postgresql://supportops:password@localhost:5435/supportops"):
-        self.engine = create_engine(db_url)
+    def __init__(self, db_url=None):
+        self.engine = create_engine(db_url or database_url())
         
     def extract_tickets_with_context(self):
         query = """

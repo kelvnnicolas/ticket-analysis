@@ -6,6 +6,8 @@ estados, motor de SLA e métricas analíticas calculadas ao vivo sobre PostgreSQ
 ## Como rodar
 
 ```bash
+cp .env.example .env
+
 # 1. Banco de desenvolvimento (porta 5435) e banco de testes (5436)
 docker compose up -d
 
@@ -14,8 +16,8 @@ backend/venv/bin/pip install -r backend/requirements.txt
 
 # 3. API
 cd <repo-root>
-DATABASE_URL="postgresql://supportops:password@localhost:5435/supportops" \
-  backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
+# a DATABASE_URL vem do .env na raiz
+backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
 ```
 
 Documentação interativa: `http://localhost:8010/docs`
@@ -27,7 +29,7 @@ aceitam prefixo em maiúsculas. As mais relevantes:
 
 | Variável | Default | Descrição |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql://supportops:password@localhost:5435/supportops` | Conexão do SQLAlchemy |
+| `DATABASE_URL` | obrigatória (ver `.env.example`) | Conexão do SQLAlchemy |
 | `SQL_ECHO` | `false` | Loga o SQL emitido |
 | `DEFAULT_PAGE_SIZE` | `50` | Tamanho de página padrão |
 | `MAX_PAGE_SIZE` | `200` | Limite de `page_size` |

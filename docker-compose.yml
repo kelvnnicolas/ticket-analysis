@@ -3,16 +3,16 @@ services:
     image: postgres:15-alpine
     container_name: supportops_db
     environment:
-      POSTGRES_USER: supportops
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: supportops
+      POSTGRES_USER: ${POSTGRES_USER:?copie .env.example para .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copie .env.example para .env}
+      POSTGRES_DB: ${POSTGRES_DB:?copie .env.example para .env}
     ports:
       - "5435:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U supportops"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,15 +22,15 @@ services:
     image: postgres:15-alpine
     container_name: supportops_db_test
     environment:
-      POSTGRES_USER: supportops
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: supportops_test
+      POSTGRES_USER: ${POSTGRES_USER:?copie .env.example para .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copie .env.example para .env}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:?copie .env.example para .env}
     ports:
       - "5436:5432"
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U supportops -d supportops_test"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_TEST_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -41,9 +41,9 @@ services:
       dockerfile: Dockerfile
     container_name: supportops_api
     environment:
-      DATABASE_URL: postgresql://supportops:password@db:5432/supportops
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
-      - "8010:8010"
+      - "${API_PORT:-8010}:8010"
     depends_on:
       db:
         condition: service_healthy

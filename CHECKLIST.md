@@ -44,7 +44,7 @@
 
 ## 🔧 Itens Técnicos Pendentes (Dívida Conhecida)
 
-1. **Segredos no compose** — `POSTGRES_PASSWORD: password` em texto plano; mover para `.env` + `docker secrets` em V8.
+1. **Segredos** — credenciais lidas do `.env` (modelo em `.env.example`) desde a V5.1; `docker secrets` fica para a V8.
 2. **Migração Alembic** — hoje usa SQL bruto em `database/migrations/`; V8 deve migrar para Alembic para versionamento e rollback.
 3. **Autenticação** — API aberta; painel expõe escrita sem auth. Necessário JWT/OIDC antes de expor fora de localhost.
 3. **Rate limiting / WAF** — não há proteção contra abuso.
@@ -62,7 +62,7 @@
 
 1. **Alembic + CI** — inicializar alembic a partir do schema atual, adicionar workflow `test.yml` (build, pytest, lint).
 2. **Auth mínima** — JWT simples (HS256) ou integração OIDC (Keycloak/Auth0) + middleware FastAPI.
-3. **Secrets** — remover senha do compose, usar `.env` local + `docker compose --env-file` + `docker secret` em prod.
+3. **Secrets** — `.env` local feito na V5.1; falta `docker secret` em prod.
 4. **Observabilidade** — `structlog` + OpenTelemetry + exportador Prometheus; dashboard Grafana.
 5. **V6/V7** — avaliar ROI: n8n roda separado e chama webhook da API; IA pode ser microserviço à parte consumindo `/tickets/`.
 
@@ -100,13 +100,14 @@ ticket-analisys/
 
 ```bash
 # Produção local (container durável)
+cp .env.example .env
 docker compose up -d --build
 # UI: http://localhost:8010/ui
 # Docs: http://localhost:8010/docs
 
 # Desenvolvimento (hot reload)
-DATABASE_URL="postgresql://supportops:password@localhost:5435/supportops" \
-  backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
+# a DATABASE_URL vem do .env na raiz
+backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
 
 # Testes
 docker compose up -d db-test

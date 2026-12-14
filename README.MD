@@ -138,6 +138,7 @@ This project is currently being evolved progressively into a full-stack ITSM & A
 ### 🧰 Backend (V3 + V4 + V5)
 
 ```bash
+cp .env.example .env
 docker compose up -d --build
 ```
 
@@ -151,8 +152,8 @@ sobe junto com a máquina e não depende de terminal aberto.
 Para desenvolver sem Docker:
 
 ```bash
-DATABASE_URL="postgresql://supportops:password@localhost:5435/supportops" \
-  backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
+# a DATABASE_URL vem do .env na raiz
+backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
 ```
 
 - Referência completa dos endpoints: [docs/api.md](docs/api.md)

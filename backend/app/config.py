@@ -16,9 +16,9 @@ class Settings(BaseSettings):
     app_version: str = "1.1.0"
     debug: bool = False
 
-    database_url: str = (
-        "postgresql://supportops:password@localhost:5435/supportops"
-    )
+    # Sem default: a conexão vem do ambiente ou do .env (ver .env.example).
+    database_url: str
+    postgres_test_db: str = "supportops_test"
     sql_echo: bool = False
 
     default_page_size: int = 50
