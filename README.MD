@@ -1,5 +1,7 @@
 # SupportOps | Gestão de incidentes e SLA
 
+[![tests](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml/badge.svg)](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
+
 **Quais chamados exigem ação agora, quem está atendendo e quanto tempo resta?** O SupportOps reúne essas respostas em um painel de service desk. A demonstração acompanha a operação desde o registro de um incidente até a resolução, com fila por prazo, histórico de atendimento e indicadores para a liderança.
 
 Projeto de portfólio de **Support Operations, ITSM e engenharia de dados**, com 200 chamados históricos simulados e 15 chamados abertos gerados para a demo.
