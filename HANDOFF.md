@@ -36,7 +36,7 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 
 ---
 
-## 2. STATUS (estado real do repo em 13/dez/2026)
+## 2. STATUS (estado real do repo em 14/dez/2026)
 
 ### Stack
 - **Banco:** PostgreSQL 15 (Docker) — `supportops_db` na porta **5435**, `supportops_db_test` na **5436** (tmpfs)
@@ -55,7 +55,7 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 | V4 | Máquina de estados do ciclo de vida + histórico + motor de SLA (`on_track` / `at_risk` ≥80% / `breached` / `met`) | ✅ |
 | V5 | Painel web servido pela API: KPIs, gráficos SVG, backlog, tabela com filtros, registro manual de incidente | ✅ |
 | V5.1 | "Vitrine" parte 1: README, `.env`, print do painel, banco novo funcionando | ✅ na branch `feat/v5.1-vitrine` (sem push/PR) |
-| V5.1 | "Vitrine" parte 2: CI + badge, gerador de tickets abertos | ⬜ **próxima** |
+| V5.1 | "Vitrine" parte 2: CI + badge, gerador de tickets abertos, portfólio | ✅ na branch; CI ainda não rodou no GitHub |
 | V6 | Automação n8n: notificações e alertas proativos | ⬜ |
 | V7 | IA: classificação de ticket e sugestão de resolução | ⬜ |
 | V8 | Produção: CI/CD, migrations versionadas, observabilidade | ⬜ |
@@ -69,28 +69,27 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 - entidades: `/customers` etc.
 
 ### Testes
-52 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose).
+55 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose).
 
 ### Dívidas técnicas conhecidas
-1. **Sem CI:** não existe `.github/workflows`.
+1. **CI sem lint nem cobertura:** o workflow `tests` roda só o pytest e um teste de fumaça.
 2. **Migrations ad hoc:** sem ferramenta de versionamento (Alembic é o caminho natural). Cada migração nova precisa ser montada no `docker-compose.yml` para valer em banco novo; em volume já existente, é aplicada à mão.
-3. **Dataset quase todo fechado:** backlog ≈ 0, o que limita a demo de SLA "ao vivo". Falta o gerador de tickets abertos.
+3. **Tickets abertos envelhecem:** os do gerador passam de `at_risk` para `breached`; rodar com `--replace` antes de uma demo.
 4. **API sem autenticação** e com as portas do compose abertas em todas as interfaces: não expor fora da máquina.
 5. **Pipeline sem `requirements`:** `analytics/venv` existe só localmente.
 6. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR).
-7. **Portfólio:** falta `docs/portfolio/v5.1.md` (post e bullets), a escrever quando a V5.1 fechar.
+7. **Portfólio:** `docs/portfolio/v5.1.md` é rascunho; publicar só com o CI verde.
 
 ---
 
 ## 3. NEXT MOVE
 
-### Passo 1: fechar a V5.1 "Vitrine" ← começar aqui
-- [ ] **CI no GitHub Actions** (`.github/workflows/test.yml`): pytest com Postgres a cada push/PR. Os testes leem `DATABASE_URL` (usuário e senha) e conectam em `localhost:5436`, no banco `POSTGRES_TEST_DB`.
-- [ ] **Badge de CI** no README.
-- [ ] **Gerador de tickets abertos** `database/seeds/generate_open_tickets.py`: N tickets com datas relativas a "agora", para o painel mostrar `at_risk` e `breached`. Depois, refazer o print.
-- [ ] `docs/portfolio/v5.1.md`.
+### Passo 1: publicar a V5.1 ← começar aqui
+- [ ] Push de `feat/v5.1-vitrine` e PR para `main` (só com o ok do autor).
+- [ ] Conferir o workflow `tests` verde, o badge e o diagrama Mermaid no GitHub.
+- [ ] Publicar o post de `docs/portfolio/v5.1.md`.
 
-**Aceite:** CI verde e painel com backlog > 0 e SLAs em risco.
+**Aceite:** CI verde, README com print e painel com backlog e SLAs em risco.
 
 ### Passo 2: V6 Automação (n8n)
 - [ ] Adicionar `n8n` ao `docker-compose.yml` (perfil `automation`, para não pesar o setup básico).

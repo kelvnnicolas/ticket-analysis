@@ -14,7 +14,7 @@ Plataforma de operações de suporte com SLA, ciclo de vida de chamados e painel
 
 ![Painel operacional do SupportOps: indicadores, gráficos de SLA e backlog](docs/img/dashboard.png)
 
-*Painel `/ui` com o dataset simulado (mais um incidente de teste registrado pelo formulário).*
+*Painel `/ui` com o dataset simulado e 15 tickets abertos pelo gerador (ver abaixo).*
 
 ## Arquitetura
 
@@ -98,7 +98,7 @@ Referências: [API](docs/api.md) · [modelo de dados](docs/data-model.md) · [m�
 | V5 | Painel operacional web | ✅ |
 | V6 | Automação com n8n: notificações e alertas | ⬜ |
 | V7 | IA assistida: classificação e sugestão de resolução | ⬜ |
-| V8 | Produção: CI/CD, migrations versionadas, observabilidade | ⬜ |
+| V8 | Produção: deploy, migrations versionadas, observabilidade | ⬜ |
 
 ## Origem do projeto
 

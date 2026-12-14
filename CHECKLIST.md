@@ -25,7 +25,7 @@
 | Item | Detalhe |
 |------|---------|
 | **Containerização** | `backend/Dockerfile` + `api` no `docker-compose.yml` com `restart: unless-stopped` |
-| **Testes** | 52 testes (pytest): lifecycle, SLA, CRUD, analytics, UI, banco novo; banco de testes isolado `db-test` na porta 5436 |
+| **Testes** | 55 testes (pytest): lifecycle, SLA, CRUD, analytics, UI, banco novo, gerador; banco de testes isolado `db-test` na porta 5436 |
 | **SQLAlchemy** | Fixado em `<2.1` (evita troca automática para driver psycopg v3) |
 | **Docs** | `docs/api.md` (referência completa), `README.MD` reescrito na V5.1 (visão geral, print, arquitetura, quickstart) |
 | **Lint** | `pyflakes` limpo no `backend/app/` e `backend/tests/` |
@@ -49,9 +49,9 @@
 3. **Autenticação** — API aberta; painel expõe escrita sem auth. Necessário JWT/OIDC antes de expor fora de localhost.
 3. **Rate limiting / WAF** — não há proteção contra abuso.
 4. **Testes de contrato** — OpenAPI gerado, mas sem validação de schema em CI (ex: `schemathesis`).
-5. **Cobertura de testes** — 52 testes cobrem regras de negócio, mas não há medição de coverage (`pytest-cov`).
+5. **Cobertura de testes** — 55 testes cobrem regras de negócio, mas não há medição de coverage (`pytest-cov`).
 6. **Logs estruturados** — usa `logging.basicConfig`; V8 deve adotar JSON log + correlation ID.
-7. **CI/CD** — nenhum workflow GitHub Actions; build, test e deploy manuais.
+7. **CI/CD** — testes no GitHub Actions desde a V5.1; deploy continua manual.
 8. **Performance** — índices criados na migration, mas sem `EXPLAIN ANALYZE` de consultas críticas (analytics em tabelas grandes).
 9. **Painel** — sem testes E2E (Playwright/Cypress); gráficos SVG não têm acessibilidade (aria-labels mínimos).
 10. **Timezone** — `utcnow()` retorna naive UTC; avaliar `TIMESTAMPTZ` no Postgres para consistência global.
@@ -60,7 +60,7 @@
 
 ## 📋 Próximos Passos Recomendados (Ordem Sugerida)
 
-1. **Alembic + CI** — inicializar alembic a partir do schema atual, adicionar workflow `test.yml` (build, pytest, lint).
+1. **Alembic** — inicializar a partir do schema atual; acrescentar lint ao workflow `test.yml`.
 2. **Auth mínima** — JWT simples (HS256) ou integração OIDC (Keycloak/Auth0) + middleware FastAPI.
 3. **Secrets** — `.env` local feito na V5.1; falta `docker secret` em prod.
 4. **Observabilidade** — `structlog` + OpenTelemetry + exportador Prometheus; dashboard Grafana.
@@ -78,7 +78,7 @@ ticket-analisys/
 │   │   ├── static/      # V5 — index.html, styles.css, app.js
 │   │   ├── routes/      # tickets, entities, analytics
 │   │   └── services/    # lifecycle, sla
-│   ├── tests/           # 52 testes pytest
+│   ├── tests/           # 55 testes pytest
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── pytest.ini
