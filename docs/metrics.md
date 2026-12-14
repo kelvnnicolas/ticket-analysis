@@ -1,37 +1,35 @@
-# Métricas de Suporte e SLA (SupportOps V2)
+# Métricas de suporte e SLA
 
-Este documento descreve as métricas implementadas no pipeline de Analytics (Python/Pandas). 
-Estas métricas estendem a versão legada em R e são alimentadas diretamente do banco PostgreSQL, fornecendo contexto para a camada ITSM (Escada 4) e dashboards.
+O painel usa as rotas `/analytics/*` da API, que consultam o PostgreSQL. As definições abaixo ajudam a explicar quais decisões cada indicador sustenta durante a [demonstração ITSM](itsm-demo.md).
 
-## 1. Ticket Volume
-- **Descrição:** Contagem total de tickets abertos em determinado período.
-- **Utilidade:** Entendimento de carga, sazonalidade e dimensionamento da equipe.
-- **Cálculo:** `COUNT(tickets)` agrupados ou no geral.
+| Indicador | Regra do painel | Uso na operação |
+| --- | --- | --- |
+| Volume | Conta todos os chamados da base. Os gráficos segmentam por categoria, prioridade ou agente, conforme a dimensão disponível. | Entender demanda e distribuição dos chamados. |
+| Tempo de resolução | Abertura até o carimbo de resolução. Média, mediana e P90 usam chamados `Resolved` ou `Closed` com duração registrada. | Entender o tempo típico e o dos atendimentos mais demorados. |
+| Primeira resposta (FRT) | Intervalo entre o primeiro `New` e o primeiro `In Progress` no histórico. Inclui somente chamados com os dois eventos. | Estimar o início do atendimento. A métrica usa uma transição interna como aproximação da resposta ao solicitante. |
+| Conformidade de SLA | Chamados resolvidos ou fechados dentro da meta ÷ total de resolvidos ou fechados com política válida. Resolução no instante exato do prazo conta como cumprimento. | Comparar a entrega com a meta por prioridade. O painel mostra os prazos vencidos de chamados abertos no indicador de backlog vencido. |
+| Backlog | Soma os chamados `New`, `Assigned` e `In Progress`. A fila usa o prazo de resolução e, para um chamado sem política, a data de abertura. | Priorizar a fila e identificar riscos antes do vencimento. |
 
-## 2. Average / Median Resolution Time
-- **Descrição:** Tempo (em horas) entre a data de abertura e a data de resolução final.
-- **Utilidade:** Mede a eficiência do suporte em resolver os problemas reportados de forma geral e isolando outliers (via mediana).
-- **Cálculo:** `AVG(resolution_time_hours)`, `MEDIAN(resolution_time_hours)`. O tempo é extraído de `date_resolved - date_opened`.
+## Relógio de resolução
 
-## 3. First Response Time (FRT)
-- **Descrição:** Tempo entre a abertura (`New`) e o primeiro registro de atendimento (`In Progress`).
-- **Utilidade:** Mostra quão rápido a equipe pega os chamados para trabalhar, vital para a experiência do usuário.
-- **Cálculo:** Diferença de tempo no `ticket_status_history` entre o registro de `New` e o de `In Progress`.
+O prazo é a data de abertura mais a meta da prioridade, em **horas corridas**. A configuração inicial é `High` (24 h), `Medium` (48 h) e `Low` (72 h). Um chamado aberto fica **em risco** ao consumir 80% ou mais do prazo e **vencido** quando ultrapassa a meta. A reabertura limpa o carimbo de resolução e retoma o cálculo a partir da abertura original. O relógio da demo é contínuo, inclusive ao aguardar o solicitante ou atravessar o fim de semana.
 
-## 4. SLA Compliance
-- **Descrição:** Percentual de tickets resolvidos dentro ou fora do SLA estipulado (baseado na política de SLA vinculada à prioridade).
-- **Utilidade:** Indicador mais importante de acordo de níveis de serviço, mostra qualidade e eficiência perante o cliente.
-- **Cálculo:** Contagem de tickets onde `resolution_time_hours <= sla_policies.max_resolution_time_hours` dividido pelo Total de Tickets * 100.
+## Indicadores da demonstração
 
-## 5. Tickets by Category & Priority
-- **Descrição:** Volume particionado.
-- **Utilidade:** Identifica gargalos (Ex: muitos chamados de Hardware de Alta prioridade).
-- **Cálculo:** Agrupamento por categoria e prioridade.
+Na instalação nova há 200 chamados fechados simulados. Destes, 74 têm prioridade `High`, 54 venceram o prazo de 24 h e 20 cumpriram, resultando em **27,03% de conformidade na prioridade alta**. Isso ilustra como identificar uma prioridade para revisar a triagem ou a meta de atendimento em um cenário fictício.
 
-## 6. Tickets by Agent
-- **Descrição:** Carga de trabalho alocada ou resolvida por analista.
-- **Utilidade:** Ajuda a medir a distribuição e sobrecarga na operação de TI.
-- **Cálculo:** `COUNT(tickets)` agrupados por `agent_id/agent.name`.
+O gerador adiciona 15 chamados abertos com idades relativas ao horário de execução. Execute-o imediatamente antes da demo para obter os três estados de SLA na fila.
 
-## Nota sobre o Backlog
-Atualmente, por o log ser histórico, todos os incidentes originais já encontram-se concluídos (`Closed`). O "Backlog" de incidentes não resolvidos no momento em que o código roda é 0. O pipeline implementa a funcionalidade para calcular tickets abertos, mas a métrica demonstrará o valor do passado (se fatiada no tempo) ou zero, refletindo a natureza da V0.
+## Pipeline em lote
+
+O pipeline Pandas produz CSVs e um resumo JSON em `analytics/outputs/`. O conjunto tabular do batch usa os chamados com categoria, agente e política vinculados, por isso seu volume pode diferir do painel ao incluir chamados recém-criados sem agente ou política. O cálculo de primeira resposta do batch consulta o histórico.
+
+Com o banco local ativo e partindo da raiz do repositório, execute o pipeline com Python 3.13.
+
+```bash
+python3.13 -m venv analytics/venv
+analytics/venv/bin/pip install -r analytics/requirements.txt
+(cd analytics && venv/bin/python pipeline.py)
+```
+
+A API em desenvolvimento local pode ler o JSON em `/analytics/pipeline-report`. A imagem Docker padrão serve o painel com as métricas ao vivo do PostgreSQL. [Configuração da API](api.md#analytics)

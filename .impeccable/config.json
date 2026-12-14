@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "backend/app/static/index.html"
+        ],
+        "createdAt": "2026-12-14T23:16:23.985Z",
+        "reason": "Claude: falso positivo; .table-wrap tem 8px 18px no desktop e, no celular, fica sem moldura enquanto cada linha vira cartao com 14px 16px"
+      }
+    ]
+  }
+}

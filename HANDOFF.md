@@ -1,7 +1,7 @@
 # HANDOFF — SupportOps (ex-"IT Support Ticket Analysis")
 
 > Prompt de continuidade para o agente que vai assumir o projeto.
-> Repo: `github.com/kelvnnicolas/ticket-analysis` · Último commit: 02/out/2026 — `feat(backend): ITSM API with lifecycle, SLA engine and dashboard`
+> Repositório `github.com/kelvnnicolas/ticket-analysis`. Revisão da V5.1 em 14/dez/2026.
 
 ---
 
@@ -43,7 +43,7 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 - **Backend:** FastAPI + SQLAlchemy 2.0.x (teto `<2.1`, porque o projeto usa psycopg2) + Pydantic v2 — container `supportops_api` na porta **8010**
 - **Analytics:** Python/Pandas (`analytics/pipeline.py`, com `extraction/`, `transformation/`, `metrics/`)
 - **Legado V0:** `script.R` + `charts/*.png` (manter intacto: é o histórico reproduzível)
-- **Subir tudo:** `docker compose up -d --build` → painel `/ui`, docs `/docs`
+- **Subir a demo:** `docker compose up -d --build --wait api` → painel `/ui`, docs `/docs`. O banco de testes é iniciado separadamente.
 
 ### Roadmap
 | Versão | Entrega | Status |
@@ -54,8 +54,8 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 | V3 | API REST: CRUD, paginação, filtros, bloco SLA, health check | ✅ |
 | V4 | Máquina de estados do ciclo de vida + histórico + motor de SLA (`on_track` / `at_risk` ≥80% / `breached` / `met`) | ✅ |
 | V5 | Painel web servido pela API: KPIs, gráficos SVG, backlog, tabela com filtros, registro manual de incidente | ✅ |
-| V5.1 | "Vitrine" parte 1: README, `.env`, print do painel, banco novo funcionando | ✅ na branch `feat/v5.1-vitrine` (sem push/PR) |
-| V5.1 | "Vitrine" parte 2: CI + badge, gerador de tickets abertos, portfólio | ✅ na branch; CI ainda não rodou no GitHub |
+| V5.1 | README, `.env`, print do painel, instalação em banco vazio, gerador e CI | ✅ na branch `feat/v5.1-vitrine`. O GitHub Actions passou no commit `5f1ac16`. |
+| V5.1 | Apresentação para recrutadores e clientes, roteiro de incidente de VPN e exercícios de Jira Service Management e ServiceNow ITSM | Validados localmente e documentados no [guia ITSM](docs/itsm-demo.md). |
 | V6 | Automação n8n: notificações e alertas proativos | ⬜ |
 | V7 | IA: classificação de ticket e sugestão de resolução | ⬜ |
 | V8 | Produção: CI/CD, migrations versionadas, observabilidade | ⬜ |
@@ -75,18 +75,18 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 1. **CI sem lint nem cobertura:** o workflow `tests` roda só o pytest e um teste de fumaça.
 2. **Migrations ad hoc:** sem ferramenta de versionamento (Alembic é o caminho natural). Cada migração nova precisa ser montada no `docker-compose.yml` para valer em banco novo; em volume já existente, é aplicada à mão.
 3. **Tickets abertos envelhecem:** os do gerador passam de `at_risk` para `breached`; rodar com `--replace` antes de uma demo.
-4. **API sem autenticação** e com as portas do compose abertas em todas as interfaces: não expor fora da máquina.
-5. **Pipeline sem `requirements`:** `analytics/venv` existe só localmente.
+4. **API sem autenticação:** o Compose padrão publica as portas em `127.0.0.1`. A demo destina-se à instalação local.
+5. **Indicadores:** o pipeline em lote e o painel têm populações diferentes quando há chamados sem agente ou sem SLA. A [referência de métricas](docs/metrics.md) explicita a diferença.
 6. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR).
-7. **Portfólio:** `docs/portfolio/v5.1.md` é rascunho; publicar só com o CI verde.
+7. **Laboratórios externos:** os roteiros de Jira Service Management e ServiceNow foram conferidos na documentação oficial. A execução nos produtos depende de acesso a ambientes de laboratório.
 
 ---
 
 ## 3. NEXT MOVE
 
 ### Passo 1: publicar a V5.1 ← começar aqui
-- [ ] Push de `feat/v5.1-vitrine` e PR para `main` (só com o ok do autor).
-- [ ] Conferir o workflow `tests` verde, o badge e o diagrama Mermaid no GitHub.
+- [ ] Publicar as alterações da revisão em `feat/v5.1-vitrine` e abrir PR para `main` com autorização do autor.
+- [ ] Conferir o workflow `tests` no novo commit e a renderização do README e do diagrama Mermaid no GitHub.
 - [ ] Publicar o post de `docs/portfolio/v5.1.md`.
 
 **Aceite:** CI verde, README com print e painel com backlog e SLAs em risco.

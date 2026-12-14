@@ -12,3 +12,6 @@
 | 14/12/2026 | O CI sobe a stack pelo compose com o `.env.example`, em vez de um serviço Postgres do Actions. | Testa o mesmo caminho do quickstart, inclusive o banco novo. | `services: postgres` no workflow. |
 | 14/12/2026 | O gerador marca os tickets na descrição e `--replace` apaga só esses. | Permite renovar a demo sem tocar em registros manuais. | Coluna nova no schema; apagar todos os abertos. |
 | 14/12/2026 | O print passou a sair de um banco limpo (seed + 15 tickets do gerador). Substitui a decisão de 13/12 sobre o print. | Qualquer pessoa consegue reproduzir. | Print do banco local. |
+| 14/12/2026 | As portas do Compose são publicadas em `127.0.0.1`. | A demo local inclui escrita na API com dados simulados e dispensa acesso externo. | Publicação em todas as interfaces do host. |
+| 14/12/2026 | O painel usa relevo no que é fixo, vidro no que flutua e cor só para o estado do SLA ([desenho](design-painel.md)). | Assinatura visual própria, com estados legíveis. | Tokens violeta do SaudeConecta; tema Obsidian do AdvPot. |
+| 14/12/2026 | O guia de portfólio usa um incidente de VPN no SupportOps e propõe o mesmo exercício em Jira Service Management e ServiceNow. | O cenário permite comparar triagem, fila e ciclo de SLA com evidências de cada plataforma. | Construir dois conectores para a versão de demonstração. |

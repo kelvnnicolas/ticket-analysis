@@ -241,6 +241,8 @@ def backlog(db: Session = Depends(get_db)) -> dict:
                 "category": t.category.name if t.category else None,
                 "agent": t.agent.name if t.agent else None,
                 "sla_state": e.sla_state,
+                "priority": e.priority,
+                "sla_limit_hours": e.sla_limit_hours,
                 "sla_due_at": e.sla_due_at,
                 "remaining_hours": e.remaining_hours,
             }

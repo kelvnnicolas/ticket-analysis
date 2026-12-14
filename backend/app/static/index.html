@@ -2,210 +2,215 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>SupportOps — Painel Operacional</title>
 <link rel="stylesheet" href="/static/styles.css">
+<script>
+  // Aplica o tema salvo antes da primeira pintura.
+  try {
+    const theme = localStorage.getItem('supportops-theme');
+    if (theme) document.documentElement.dataset.theme = theme;
+  } catch {}
+</script>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="logo">SO</span>
-    <div>
-      <h1>SupportOps</h1>
-      <p class="sub">Painel operacional de incidentes</p>
-    </div>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button class="tab is-active" data-view="dashboard" role="tab">Dashboard</button>
-    <button class="tab" data-view="tickets" role="tab">Tickets</button>
-    <button class="tab" data-view="novo" role="tab">Novo incidente</button>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topbar glass">
+  <p class="brand">SupportOps</p>
+  <nav class="tabs" aria-label="Telas">
+    <button class="tab" type="button" data-view="fila" aria-current="page">Fila</button>
+    <button class="tab" type="button" data-view="tickets">Tickets</button>
+    <button class="tab" type="button" data-view="indicadores">Indicadores</button>
   </nav>
-  <div class="status">
-    <span id="health-dot" class="dot dot-unknown" aria-hidden="true"></span>
-    <span id="health-text">conectando…</span>
-    <button id="refresh" class="btn btn-ghost" title="Atualizar dados">Atualizar</button>
+  <div class="tools">
+    <span class="health" role="status">
+      <span id="health-dot" class="dot" aria-hidden="true"></span>
+      <span id="health-text">conectando…</span>
+    </span>
+    <button id="refresh" type="button" class="icon-btn" aria-label="Atualizar dados" title="Atualizar dados">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg>
+    </button>
+    <button id="theme" type="button" class="icon-btn" aria-label="Alternar tema" title="Alternar tema">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
+    </button>
+    <button type="button" class="btn btn-primary" data-new>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Novo incidente</span>
+    </button>
   </div>
 </header>
 
-<main>
-  <!-- ===================== DASHBOARD ===================== -->
-  <section class="view is-active" id="view-dashboard">
-    <div class="kpi-grid" id="kpi-grid"></div>
-
-    <div class="panel-grid">
-      <article class="panel">
-        <h2>Volume por categoria</h2>
-        <div id="chart-category" class="chart"></div>
-      </article>
-
-      <article class="panel">
-        <h2>Conformidade de SLA por prioridade</h2>
-        <div id="chart-sla" class="chart"></div>
-        <p class="hint" id="sla-hint"></p>
-      </article>
-
-      <article class="panel">
-        <h2>Abertura e resolução por dia</h2>
-        <div id="chart-trend" class="chart chart-tall"></div>
-      </article>
-
-      <article class="panel">
-        <h2>Carga por agente</h2>
-        <div id="chart-agent" class="chart"></div>
-      </article>
+<main id="conteudo" tabindex="-1">
+  <!-- ===================== FILA ===================== -->
+  <section class="view is-active" id="view-fila" aria-labelledby="situation">
+    <div class="statement">
+      <h1 id="situation">Carregando a fila…</h1>
+      <p id="situation-next"></p>
     </div>
 
-    <article class="panel">
-      <h2>Backlog atual <span class="chip" id="backlog-count">0</span></h2>
-      <div id="backlog-list" class="backlog"></div>
-    </article>
+    <div class="notice raised" id="queue-notice" role="alert" hidden>
+      <p id="queue-notice-text"></p>
+      <button type="button" class="btn btn-sm" id="queue-retry">Tentar de novo</button>
+    </div>
+
+    <div class="summary" id="summary" role="group" aria-label="Filtrar a fila por situação do prazo" hidden></div>
+
+    <section class="queue raised" id="queue" aria-labelledby="queue-title">
+      <header class="queue-head">
+        <h2><span id="queue-title">Backlog atual</span> <span class="count" id="backlog-count"></span></h2>
+        <button type="button" class="link" id="queue-all" hidden>Ver todos</button>
+      </header>
+      <ol id="backlog-list"></ol>
+    </section>
   </section>
 
   <!-- ===================== TICKETS ===================== -->
-  <section class="view" id="view-tickets">
-    <article class="panel">
+  <section class="view" id="view-tickets" aria-labelledby="tickets-title">
+    <div class="statement">
+      <h1 id="tickets-title">Tickets</h1>
+    </div>
+
+    <details class="filter-box raised" id="filter-box" open>
+      <summary>Filtros</summary>
       <form class="filters" id="ticket-filters">
-        <label>
-          <span>Status</span>
+        <label><span>Status</span>
           <select name="status">
             <option value="">Todos</option>
-            <option>New</option><option>Assigned</option>
-            <option>In Progress</option><option>Resolved</option><option>Closed</option>
+            <option value="New">Novo</option>
+            <option value="Assigned">Atribuído</option>
+            <option value="In Progress">Em andamento</option>
+            <option value="Resolved">Resolvido</option>
+            <option value="Closed">Fechado</option>
           </select>
         </label>
-        <label>
-          <span>Prioridade</span>
+        <label><span>Prioridade</span>
           <select name="priority">
             <option value="">Todas</option>
-            <option>High</option><option>Medium</option><option>Low</option>
+            <option value="High">Alta</option><option value="Medium">Média</option><option value="Low">Baixa</option>
           </select>
         </label>
-        <label>
-          <span>Situação SLA</span>
+        <label><span>Situação SLA</span>
           <select name="sla_state">
             <option value="">Todas</option>
             <option value="met">Cumprido</option>
-            <option value="breached">Violado</option>
+            <option value="breached">Vencido</option>
             <option value="at_risk">Em risco</option>
             <option value="on_track">Em dia</option>
           </select>
         </label>
-        <label>
-          <span>Categoria</span>
+        <label><span>Categoria</span>
           <select name="category_id" id="filter-category"><option value="">Todas</option></select>
         </label>
-        <label>
-          <span>Agente</span>
+        <label><span>Agente</span>
           <select name="agent_id" id="filter-agent"><option value="">Todos</option></select>
         </label>
-        <label class="grow">
-          <span>Busca</span>
-          <input type="search" name="search" placeholder="issue_type, descrição, sistema…">
+        <label class="grow"><span>Busca</span>
+          <input type="search" name="search" placeholder="Título, descrição ou sistema">
         </label>
         <button class="btn" type="submit">Filtrar</button>
       </form>
+    </details>
 
-      <div class="table-wrap">
-        <table class="table" id="tickets-table">
-          <thead>
-            <tr>
-              <th>#</th><th>Incidente</th><th>Categoria</th><th>Agente</th>
-              <th>Status</th><th>SLA</th><th>Aberto em</th><th>Ações</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+    <div class="table-wrap raised">
+      <table class="table" id="tickets-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th><th scope="col">Incidente</th><th scope="col">Categoria</th><th scope="col">Agente</th>
+            <th scope="col">Status</th><th scope="col">SLA</th><th scope="col">Aberto em</th><th scope="col"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
 
-      <div class="pager">
-        <button class="btn btn-ghost" id="page-prev">Anterior</button>
-        <span id="page-info"></span>
-        <button class="btn btn-ghost" id="page-next">Próxima</button>
-      </div>
-    </article>
+    <div class="pager">
+      <button type="button" class="btn" id="page-prev">Anterior</button>
+      <span id="page-info" role="status"></span>
+      <button type="button" class="btn" id="page-next">Próxima</button>
+    </div>
   </section>
 
-  <!-- ===================== NOVO INCIDENTE ===================== -->
-  <section class="view" id="view-novo">
-    <div class="split">
-      <article class="panel">
-        <h2>Registrar incidente manualmente</h2>
-        <form class="form" id="ticket-form">
-          <label>
-            <span>Título do incidente *</span>
-            <input name="issue_type" required maxlength="100" placeholder="Ex: Impressora offline - Andar 3">
-          </label>
-          <label>
-            <span>Descrição</span>
-            <textarea name="description" rows="3" placeholder="Detalhe do problema relatado"></textarea>
-          </label>
-          <div class="row">
-            <label>
-              <span>Categoria *</span>
-              <select name="category_id" id="form-category" required></select>
-            </label>
-            <label>
-              <span>Prioridade *</span>
-              <select name="priority" id="form-priority" required>
-                <option>High</option><option>Medium</option><option>Low</option>
-              </select>
-            </label>
-          </div>
-          <div class="row">
-            <label>
-              <span>Agente</span>
-              <select name="agent_id" id="form-agent"><option value="">Não atribuído</option></select>
-            </label>
-            <label>
-              <span>Solicitante</span>
-              <select name="customer_id" id="form-customer"><option value="">Não informado</option></select>
-            </label>
-          </div>
-          <label>
-            <span>Sistema operacional</span>
-            <select name="operating_system">
-              <option value="">Não informado</option>
-              <option>Windows</option><option>Linux</option><option>macOS</option>
-            </select>
-          </label>
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Registrar incidente</button>
-            <span id="form-feedback" class="feedback"></span>
-          </div>
-        </form>
-      </article>
+  <!-- ===================== INDICADORES ===================== -->
+  <section class="view" id="view-indicadores" aria-labelledby="compliance">
+    <div class="statement">
+      <h1 id="compliance">Carregando indicadores…</h1>
+      <p id="compliance-note"></p>
+    </div>
 
-      <article class="panel" id="detail-panel" hidden>
-        <h2>Detalhe do incidente</h2>
-        <div id="ticket-detail"></div>
-      </article>
+    <dl class="times" id="times"></dl>
+
+    <div class="board">
+      <section class="raised"><h2>Conformidade por prioridade</h2><div id="chart-sla"></div></section>
+      <section class="raised"><h2>Volume por categoria</h2><div id="chart-category"></div></section>
+      <section class="raised wide"><h2>Abertura e resolução por semana</h2><div id="chart-trend"></div></section>
+      <section class="raised wide"><h2>Carga por agente</h2><div id="chart-agent"></div></section>
     </div>
   </section>
 </main>
 
-<!-- Modal de transição de status -->
-<div class="modal" id="modal" hidden>
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <h3 id="modal-title">Alterar status</h3>
-    <p class="modal-sub" id="modal-sub"></p>
-    <label>
-      <span>Novo status</span>
-      <select id="modal-status"></select>
-    </label>
-    <label>
-      <span>Nota (opcional)</span>
-      <textarea id="modal-note" rows="2" maxlength="500"></textarea>
-    </label>
-    <p class="feedback" id="modal-feedback"></p>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" data-close>Cancelar</button>
-      <button class="btn btn-primary" id="modal-confirm">Confirmar</button>
-    </div>
-  </div>
-</div>
+<!-- Painel lateral: detalhe -->
+<dialog class="drawer glass" id="detail-panel" aria-labelledby="detail-title">
+  <header class="sheet-head">
+    <h2 id="detail-title">Detalhe do incidente</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div id="ticket-detail"></div>
+</dialog>
 
-<div id="toast" class="toast" hidden></div>
+<!-- Painel lateral: novo incidente -->
+<dialog class="drawer glass" id="new-panel" aria-labelledby="new-title">
+  <header class="sheet-head">
+    <h2 id="new-title">Novo incidente</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <form class="form" id="ticket-form">
+    <label><span>Título do incidente (obrigatório)</span>
+      <input name="issue_type" required maxlength="100" placeholder="Ex.: Impressora offline, andar 3">
+    </label>
+    <label><span>Descrição</span>
+      <textarea name="description" rows="3" placeholder="O que foi relatado"></textarea>
+    </label>
+    <div class="row">
+      <label><span>Categoria</span><select name="category_id" id="form-category" required></select></label>
+      <label><span>Prioridade</span>
+        <select name="priority" id="form-priority" required>
+          <option value="High">Alta · 24 h</option>
+          <option value="Medium">Média · 48 h</option>
+          <option value="Low">Baixa · 72 h</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label><span>Agente</span><select name="agent_id" id="form-agent"></select></label>
+      <label><span>Solicitante</span><select name="customer_id" id="form-customer"></select></label>
+    </div>
+    <label><span>Sistema operacional</span>
+      <select name="operating_system">
+        <option value="">Não informado</option>
+        <option>Windows</option><option>Linux</option><option>macOS</option>
+      </select>
+    </label>
+    <p id="form-feedback" class="feedback" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Registrar incidente</button>
+  </form>
+</dialog>
+
+<!-- Diálogo de transição de status -->
+<dialog class="modal glass" id="modal" aria-labelledby="modal-title">
+  <h2 id="modal-title">Alterar status</h2>
+  <p class="modal-sub" id="modal-sub"></p>
+  <label><span>Novo status</span><select id="modal-status"></select></label>
+  <label><span>Nota (opcional)</span><textarea id="modal-note" rows="2" maxlength="500"></textarea></label>
+  <p class="feedback" id="modal-feedback" role="alert"></p>
+  <div class="modal-actions">
+    <button type="button" class="btn" data-close>Cancelar</button>
+    <button type="button" class="btn btn-primary" id="modal-confirm">Confirmar</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast glass" role="status" aria-live="polite" popover="manual"></div>
 
 <script src="/static/app.js"></script>
 </body>

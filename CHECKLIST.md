@@ -2,12 +2,13 @@
 
 ## Resumo do Estado Atual
 
-**Commit:** `e50277b` | **Branch:** `main` | **Remote:** `kelvnnicolas/ticket-analysis`
-**API rodando:** `docker compose up -d --build` → `http://localhost:8010/ui` (painel) + `http://localhost:8010/docs` (Swagger)
+**Revisão V5.1** · Branch `feat/v5.1-vitrine` · [Repositório](https://github.com/kelvnnicolas/ticket-analysis)
+
+[Instalação e demo](README.MD#rode-a-demo) · [Validação técnica](docs/project-audit.md#validação-da-v51) · [Guia ITSM](docs/itsm-demo.md)
 
 ---
 
-## ✅ Entregues (V0 → V5)
+## Entregas (V0 → V5.1)
 
 | Fase | Escopo | Status |
 |------|--------|--------|
@@ -17,6 +18,7 @@
 | **V3** | REST API FastAPI (CRUD tickets, entidades, analytics ao vivo, health check, CORS, config pydantic-settings) | ✅ `backend/app/` |
 | **V4** | Lifecycle (máquina de estados + validação 409), SLA engine (on_track/at_risk/breached/met + filtro SQL), histórico, migration | ✅ `backend/app/services/`, `database/migrations/01_v4_lifecycle.sql` |
 | **V5** | Dashboard web servido pela API em `/ui` (KPIs, 4 gráficos SVG, backlog, tabela filtrada, formulário manual, modal de transição) | ✅ `backend/app/static/` |
+| **V5.1** | Instalação limpa, CI, demo com 15 chamados abertos e material de portfólio | [README](README.MD) e [roteiro de apresentação](docs/portfolio/v5.1.md) |
 
 ---
 
@@ -27,8 +29,8 @@
 | **Containerização** | `backend/Dockerfile` + `api` no `docker-compose.yml` com `restart: unless-stopped` |
 | **Testes** | 55 testes (pytest): lifecycle, SLA, CRUD, analytics, UI, banco novo, gerador; banco de testes isolado `db-test` na porta 5436 |
 | **SQLAlchemy** | Fixado em `<2.1` (evita troca automática para driver psycopg v3) |
-| **Docs** | `docs/api.md` (referência completa), `README.MD` reescrito na V5.1 (visão geral, print, arquitetura, quickstart) |
-| **Lint** | `pyflakes` limpo no `backend/app/` e `backend/tests/` |
+| **CI** | GitHub Actions executa pytest e um teste de fumaça com Compose |
+| **Docs** | Referência da API, definições das métricas, demo de VPN e exercícios em Jira Service Management e ServiceNow |
 
 ---
 
@@ -99,17 +101,18 @@ ticket-analisys/
 ## 🎯 Como Rodar (Pronto)
 
 ```bash
-# Produção local (container durável)
+# Demonstração local (instalação nova)
 cp .env.example .env
-docker compose up -d --build
+docker compose up -d --build --wait api
 # UI: http://localhost:8010/ui
 # Docs: http://localhost:8010/docs
 
 # Desenvolvimento (hot reload)
 # a DATABASE_URL vem do .env na raiz
+docker compose stop api
 backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
 
 # Testes
-docker compose up -d db-test
+docker compose up -d --wait db-test
 backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini
 ```
