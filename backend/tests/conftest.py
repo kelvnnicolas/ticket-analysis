@@ -1,6 +1,13 @@
 import pytest
+from sqlalchemy import make_url
 
-TEST_DB_URL = "postgresql://supportops:password@localhost:5436/supportops_test"
+from backend.app.config import settings
+
+# Usuário e senha vêm do .env; host, porta e banco apontam sempre para o db-test,
+# porque os testes apagam as tabelas.
+TEST_DB_URL = make_url(settings.database_url).set(
+    host="localhost", port=5436, database=settings.postgres_test_db
+)
 
 
 @pytest.fixture(scope="session")

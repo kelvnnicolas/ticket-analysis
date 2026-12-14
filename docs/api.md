@@ -3,22 +3,25 @@
 API REST do SupportOps: operações de tickets, ciclo de vida ITSM com máquina de
 estados, motor de SLA e métricas analíticas calculadas ao vivo sobre PostgreSQL.
 
-## Como rodar
+## Execução local
+
+Use o [quickstart](../README.MD#rode-a-demo) para executar a stack completa com Docker Compose e dados simulados. O Swagger fica em [localhost:8010/docs](http://localhost:8010/docs).
+
+Para desenvolver com recarga automática, execute da raiz do repositório com o `.env` configurado.
 
 ```bash
-# 1. Banco de desenvolvimento (porta 5435) e banco de testes (5436)
-docker compose up -d
-
-# 2. Dependências Python
+docker compose up -d --wait db
+docker compose stop api
+python3.13 -m venv backend/venv
 backend/venv/bin/pip install -r backend/requirements.txt
-
-# 3. API
-cd <repo-root>
-DATABASE_URL="postgresql://supportops:password@localhost:5435/supportops" \
-  backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
+backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
 ```
 
-Documentação interativa: `http://localhost:8010/docs`
+O PostgreSQL aplica os scripts de inicialização quando cria o volume. Em um volume antigo que ainda precisa das colunas da V4, aplique a migração existente ao banco com uma conta que possa alterar o esquema.
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < database/migrations/01_v4_lifecycle.sql
+```
 
 ## Configuração
 
@@ -27,7 +30,7 @@ aceitam prefixo em maiúsculas. As mais relevantes:
 
 | Variável | Default | Descrição |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql://supportops:password@localhost:5435/supportops` | Conexão do SQLAlchemy |
+| `DATABASE_URL` | obrigatória (ver `.env.example`) | Conexão do SQLAlchemy |
 | `SQL_ECHO` | `false` | Loga o SQL emitido |
 | `DEFAULT_PAGE_SIZE` | `50` | Tamanho de página padrão |
 | `MAX_PAGE_SIZE` | `200` | Limite de `page_size` |
@@ -43,9 +46,10 @@ Fluxo canônico definido em `backend/app/services/lifecycle.py`:
 New -> Assigned -> In Progress -> Resolved -> Closed
 ```
 
-Reabertura é permitida (`Resolved`/`Closed` -> `In Progress`) e limpa o carimbo
-de resolução. Transições fora da tabela retornam **409 Conflict**. O estado atual
-de um ticket pode ser consultado em `GET /tickets/{id}/transitions`.
+Reabertura é permitida (`Resolved`/`Closed` -> `In Progress`), limpa o carimbo
+de resolução e mantém a abertura original como início do SLA. Transições
+inválidas retornam **409 Conflict**. Consulte os destinos válidos em
+`GET /tickets/{id}/transitions`.
 
 ## Motor de SLA
 
@@ -54,7 +58,7 @@ de um ticket pode ser consultado em `GET /tickets/{id}/transitions`.
 | Estado | Significado |
 | --- | --- |
 | `on_track` | Aberto, menos de 80% do prazo consumido |
-| `at_risk` | Aberto, 80% ou mais do prazo consumido |
+| `at_risk` | Aberto, de 80% a 100% do prazo consumido |
 | `breached` | Aberto e vencido, ou resolvido após o prazo |
 | `met` | Resolvido dentro do prazo |
 | `no_policy` | Sem política de SLA vinculada |
@@ -139,7 +143,7 @@ nota opcional.
 | GET | `/categories` | Lista completa |
 | GET | `/sla-policies` | Políticas ordenadas por limite |
 | GET | `/entities/counts` | Contagem por entidade |
-| GET | `/agents/{id}/workload` | Carga, tickets abertos, violações e tempo médio |
+| GET | `/agents/{id}/workload` | Carga, tickets abertos, prazos vencidos e tempo médio |
 
 ## Analytics
 
@@ -150,13 +154,13 @@ nota opcional.
 | GET | `/analytics/by-priority` | Volume por prioridade com limite de SLA |
 | GET | `/analytics/by-agent` | Volume por agente |
 | GET | `/analytics/sla-compliance` | Compliance por prioridade |
-| GET | `/analytics/backlog` | Tickets abertos com urgência e `remaining_hours` |
+| GET | `/analytics/backlog` | Tickets abertos com urgência, `priority`, `sla_limit_hours` e `remaining_hours` |
 | GET | `/analytics/trend` | Abertura e resolução por dia |
 | GET | `/analytics/pipeline-report` | Métricas em lote do pipeline Python |
 
-`/overview` e as demais rotas computam sobre o banco em tempo real; o
-`/pipeline-report` expõe o JSON gerado offline por `analytics/pipeline.py`,
-útil para comparar o batch com o cálculo on-line.
+As rotas do painel calculam métricas diretamente no PostgreSQL. Em desenvolvimento
+local, `/pipeline-report` lê o JSON produzido pelo pipeline em lote. A imagem
+Docker padrão executa a API e serve os indicadores ao vivo. [Como rodar o pipeline](metrics.md#pipeline-em-lote)
 
 ## Sistema
 
@@ -173,30 +177,32 @@ e sem dependência externa de CDN. Os gráficos são SVG desenhados em
 
 Arquivos em `backend/app/static/`:
 
-- `index.html` — estrutura das três visões (Dashboard, Tickets, Novo incidente)
-- `styles.css` — tema escuro, responsivo, badges de status e SLA
-- `app.js` — consumo da API, renderização dos gráficos e ações
+- `index.html` — estrutura das três telas (Fila, Tickets, Indicadores) e dos painéis
+- `styles.css` — temas claro e escuro, responsivo, materiais de relevo e vidro
+- `app.js` — consumo da API, renderização da fila, das réguas e do gráfico, mensagens de erro e ações
 
 Funcionalidades:
 
-- **Dashboard** — seis KPIs (volume, conformidade SLA, tempo médio, P90,
-  primeira resposta, backlog vencido), gráficos de volume por categoria,
-  conformidade por prioridade, série temporal de abertura/resolução e carga por
-  agente, além do backlog ordenado por urgência de SLA.
+- **Fila** — total aberto, contadores por situação de prazo que filtram a lista, e backlog
+  ordenado por urgência, com a régua de SLA de cada um.
 - **Tickets** — tabela paginada com filtros por status, prioridade, situação
-  SLA, categoria, agente e busca textual.
-- **Novo incidente** — formulário de registro manual e painel de detalhe com
-  histórico de status em linha do tempo.
-- **Transição de status** — modal que consulta `GET /tickets/{id}/transitions` e
+  SLA, categoria, agente e busca textual. No celular, vira cartões.
+- **Indicadores** — conformidade por prioridade, tempos de resolução e primeira
+  resposta, volume por categoria, evolução semanal e carga por agente.
+- **Novo incidente** e **detalhe** — painéis laterais; o detalhe traz o histórico
+  de status em linha do tempo.
+- **Transição de status** — diálogo que consulta `GET /tickets/{id}/transitions` e
   oferece apenas as transições válidas para o estado atual.
 
-O painel opera em modo leitura/escrita sobre a mesma API documentada acima; não
-há camada de autenticação, então deve permanecer em ambiente local até V8.
+Regras visuais em [design-painel.md](design-painel.md).
+
+O painel opera em modo leitura/escrita sobre a mesma API. O Compose publica as
+portas em `127.0.0.1` e a instalação padrão destina-se à demonstração local.
 
 ## Testes
 
 ```bash
-docker compose up -d db-test
+docker compose up -d --wait db-test
 backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini
 ```
 

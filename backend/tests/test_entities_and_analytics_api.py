@@ -112,6 +112,9 @@ def test_analytics_backlog(client, db, seed):
     assert body["open_count"] == 1
     assert body["breached"] == 1
     assert body["tickets"][0]["remaining_hours"] < 0
+    # a régua de SLA do painel calcula o prazo consumido a partir destes campos
+    assert body["tickets"][0]["priority"] == "High"
+    assert body["tickets"][0]["sla_limit_hours"] == 24
 
 
 def test_analytics_by_category_and_agent(client, db, seed):

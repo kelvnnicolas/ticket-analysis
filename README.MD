@@ -1,158 +1,73 @@
-# 📊 IT Support Ticket Analysis
+# SupportOps | Gestão de incidentes e SLA
 
-Data Analysis project focused on IT Support operations, exploring incident patterns, resolution efficiency, and opportunities for process optimization.
+[![tests](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml/badge.svg)](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
 
----
+**Quais chamados exigem ação agora, quem está atendendo e quanto tempo resta?** O SupportOps reúne essas respostas em um painel de service desk. A demonstração acompanha a operação desde o registro de um incidente até a resolução, com fila por prazo, histórico de atendimento e indicadores para a liderança.
 
-## 🚀 Project Overview
+Projeto de portfólio de **Support Operations, ITSM e engenharia de dados**, com 200 chamados históricos simulados e 15 chamados abertos gerados para a demo.
 
-This project simulates a real-world IT support environment and applies data analysis techniques to understand ticket behavior and operational performance.
+> **EN** · SupportOps is a local IT service desk demo with an SLA-prioritized queue, incident lifecycle, status history and operational analytics. Built with FastAPI, PostgreSQL and Docker, using synthetic data.
 
-The analysis was developed using R and RStudio, with a focus on reproducibility and structured workflows.
+[Rodar a demo](#rode-a-demo) · [Roteiro de apresentação](docs/portfolio/v5.1.md) · [Jira Service Management e ServiceNow](docs/itsm-demo.md) · [GitHub Actions](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
 
----
+![Painel do SupportOps com contadores de chamados vencidos, em risco e em dia acima da fila](docs/img/dashboard.png)
 
-## 🧠 Objectives
+## O que a demo mostra
 
-- Analyze ticket distribution across categories  
-- Evaluate resolution time by priority  
-- Identify recurring issues  
-- Generate actionable insights for process improvement  
+| Decisão no service desk | Evidência no SupportOps |
+| --- | --- |
+| **Qual incidente atender primeiro?** | A fila ordena chamados abertos pelo prazo de resolução. Os casos em risco aparecem a partir de 80% do prazo consumido. |
+| **Quem está conduzindo o atendimento e o que já foi feito?** | O chamado reúne responsável, status, prazo e histórico de transições com data e notas. A API valida as mudanças de estado. |
+| **Onde revisar a triagem ou a meta de SLA?** | O painel mostra conformidade por prioridade e tempo de resolução médio e P90. Na base simulada, **54 de 74** chamados de prioridade alta venceram o prazo de 24 h. |
 
----
+## Rode a demo
 
-## 📂 Dataset
-
-A simulated dataset of IT support tickets was created and stored in:
-
---> data/tickets.csv
-
-Main variables:
-- category  
-- priority  
-- issue_type  
-- operating_system  
-- resolution_time_hours  
-
----
-
-## 🛠 Tools & Technologies
-
-- R  
-- RStudio  
-- tidyverse (dplyr, ggplot2)  
-- lubridate  
-
----
-
-## ▶️ How to Run
-
-1. Open the `.Rproj` file in RStudio  
-2. Run the script:
-
---> script.R
-
-
-3. Output charts will be automatically generated in:
-/charts/
-
-
----
-
-## 📊 Analysis Performed
-
-- Ticket volume by category  
-- Resolution time by priority  
-- Recurring issues ranking  
-- Resolution time distribution  
-
----
-
-## 📈 Key Insights
-
-- Software-related issues represent the majority of incidents  
-- High-priority tickets require longer resolution time  
-- A small number of recurring issues drives a large portion of tickets  
-
----
-
-## 💡 Recommendations
-
-- Automate repetitive issues (e.g., password resets)  
-- Improve knowledge base documentation  
-- Optimize ticket triage processes  
-
----
-
-## 📁 Project Structure
-
-ticket-analysis/
-├── data/
-├── charts/
-├── script.R
-├── README.md
-└── ticket-analysis.Rproj
-
-
-
----
-
-## 🎯 Skills Demonstrated
-
-- Data Analysis  
-- Data Visualization  
-- Exploratory Data Analysis (EDA)  
-- Statistical Thinking  
-- Business Insight Generation  
-
----
-
-## 🌍 Context
-
-This project reflects the transition from IT Support to Data Analysis, combining technical experience with data-driven decision-making.
-
----
-
-## 📬 Contact
-
-Open to opportunities in Data Analysis, Business Intelligence, and Technical/Data hybrid roles.
-
----
-
-## 🚀 Evolution Roadmap (SupportOps)
-
-This project is currently being evolved progressively into a full-stack ITSM & Analytics platform named **SupportOps**, moving from static CSV data analysis to a robust production-ready API and intelligent automation.
-
-### Current Progress
-
-- [x] **V0: Data Analysis (Baseline)** - Original R/RStudio analysis and EDA.
-- [x] **V1: Data Model + PostgreSQL** - Migrated historical dataset into a relational database with ITSM principles (SLAs, Agents, History).
-- [x] **V2: Python + Pandas Analytics Pipeline** - Automated ETL generating advanced ITSM metrics (SLA Compliance, First Response Time, Volume, Aggregations).
-- [x] **V3: FastAPI / Backend** - RESTful API for ticket and operations management (CRUD, pagination, filters, SLA block, health check).
-- [x] **V4: ITSM + Ticket Lifecycle + SLA** - Status transition state machine with history tracking and SLA breach engine (on_track / at_risk / breached / met).
-- [x] **V5: Operational Dashboard** - Painel web servido pela API com KPIs, gráficos SVG, backlog, tabela de tickets com filtros e registro manual de incidentes.
-- [ ] **V6: Automation** - n8n workflows for notifications and proactive alerts.
-- [ ] **V7: AI-Assisted Support** - LLM-powered ticket classification and resolution suggestion.
-- [ ] **V8: Production Readiness** - CI/CD, migrations versionadas, observabilidade.
-
-### 🧰 Backend (V3 + V4 + V5)
+Na raiz do repositório, com Docker e Docker Compose, copie o `.env.example` em uma instalação nova e suba a API e o banco.
 
 ```bash
-docker compose up -d --build
+cp .env.example .env
+docker compose up -d --build --wait api
+docker compose exec -T api python - --replace < database/seeds/generate_open_tickets.py
 ```
 
-- Painel operacional: `http://localhost:8010/ui`
-- API docs: `http://localhost:8010/docs`
-- Testes: `docker compose up -d db-test && backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini`
+Abra o [painel operacional](http://localhost:8010/ui) ou explore a [API no Swagger](http://localhost:8010/docs). A configuração padrão publica as portas em `127.0.0.1`. A API permite escrita sem autenticação e é destinada à demonstração local.
 
-O serviço `api` roda em container com `restart: unless-stopped`, então o painel
-sobe junto com a máquina e não depende de terminal aberto.
+Em um banco novo, o painel começa com **215 chamados**, dos quais **15 abertos**. Logo após gerar a fila, há 5 em dia, 5 em risco e 5 vencidos. Rode o gerador novamente antes de apresentar. `--replace` substitui os chamados marcados pelo gerador e preserva os registros manuais.
 
-Para desenvolver sem Docker:
+1. Na **Fila**, veja os contadores por situação de prazo e o backlog. Identifique um chamado vencido e outro em risco, e use o tempo restante para justificar a ordem de atendimento.
+2. Em **Novo incidente**, registre `VPN indisponível para a equipe financeira` com categoria **Rede** (`Network` na API), prioridade **Alta** (`High`) e um agente. Avance de **Novo** a **Atribuído**, **Em andamento** e **Resolvido**. Confirme a nota no histórico e o SLA **Cumprido**.
+3. Reabra o chamado como **Em andamento**. O incidente volta ao backlog, conserva o histórico e volta a contar a partir da abertura original. [Roteiro completo e critérios de aceite](docs/itsm-demo.md#demonstração-no-supportops)
+
+## ITSM aplicado
+
+O **Jira Service Management** contextualiza tipos de solicitação, filas de agentes, JQL e metas de SLA. O **ServiceNow ITSM** contextualiza triagem por impacto e urgência, atribuição e registros de **Task SLA**. O guia aplica o mesmo incidente de VPN aos dois produtos e mostra como comparar as regras com as da demo. A execução do SupportOps usa sua própria API e seu banco, com Jira Service Management e ServiceNow como referências de processo. [Guia de ITSM](docs/itsm-demo.md)
+
+## Arquitetura e qualidade
+
+```mermaid
+flowchart LR
+    Seed["Dataset simulado + gerador de backlog"] --> DB[("PostgreSQL 15")]
+    DB <--> API["FastAPI · chamados, SLA e métricas ao vivo"]
+    API <--> UI["Painel web · HTML, CSS e JavaScript"]
+    DB --> Batch["Python / Pandas · análise em lote"]
+    Batch --> Files["Relatórios CSV e JSON"]
+```
+
+O motor de SLA usa horas corridas, com metas de **24 h, 48 h e 72 h** conforme a prioridade. O indicador de primeira resposta mede o intervalo entre **Novo** e **Em andamento** como aproximação do início do atendimento. A conformidade usa os chamados resolvidos ou fechados com política vinculada. [Definições e limites das métricas](docs/metrics.md)
+
+A suíte pytest cobre transições, reabertura, SLA, consultas e inicialização em banco vazio. O GitHub Actions executa a suíte e testa a API em uma stack criada pelo Compose.
 
 ```bash
-DATABASE_URL="postgresql://supportops:password@localhost:5435/supportops" \
-  backend/venv/bin/uvicorn backend.app.main:app --reload --port 8010
+python3.13 -m venv backend/venv
+backend/venv/bin/pip install -r backend/requirements-dev.txt
+docker compose up -d --wait db-test
+backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini
 ```
 
-- Referência completa dos endpoints: [docs/api.md](docs/api.md)
+[API e desenvolvimento](docs/api.md) · [Modelo de dados](docs/data-model.md) · [Decisões técnicas](docs/decisions.md) · [Checklist de evolução](CHECKLIST.md)
+
+## Origem do projeto
+
+O SupportOps, antes **IT Support Ticket Analysis**, começou com [uma análise exploratória em R](script.R) dos [200 chamados simulados](data/tickets.csv). A análise de categorias e tempos de resolução evoluiu para uma fila operacional de incidentes. Para reproduzir a etapa inicial, abra `ticket-analysis.Rproj` no RStudio e execute `script.R` com `tidyverse` e `lubridate`. Os resultados históricos estão em [charts/](charts/).
+
+**Kelvin** · [GitHub](https://github.com/kelvnnicolas) · Suporte técnico, Support Operations, dados e backend.
