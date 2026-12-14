@@ -53,6 +53,12 @@ Já tinha o banco de uma versão anterior? A senha gravada no volume não muda s
 docker compose exec db psql -U supportops -d supportops -c "ALTER USER supportops PASSWORD 'troque-esta-senha'"
 ```
 
+O dataset é todo fechado. Para ver SLA em risco e violado no painel, crie tickets abertos (rode de novo quando quiser; `--replace` troca os gerados antes):
+
+```bash
+docker compose exec -T api python - --replace < database/seeds/generate_open_tickets.py
+```
+
 ## Funcionalidades
 
 - **Motor de SLA:** prazo por prioridade (High 24 h, Medium 48 h, Low 72 h) e estados `on_track`, `at_risk` (a partir de 80% do prazo), `breached` e `met`.
