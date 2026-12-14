@@ -4,6 +4,7 @@ Plataforma de operações de suporte com SLA, ciclo de vida de chamados e painel
 
 > **EN:** SupportOps is a portfolio ITSM and analytics platform (ticket lifecycle, SLA engine, REST API and operations dashboard) built with PostgreSQL, Python and FastAPI. All data is simulated.
 
+[![tests](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml/badge.svg)](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)

@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      # Mesmo caminho do quickstart: banco vazio criado pelo compose.
+      - name: Subir a stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+
+      - name: Instalar dependências
+        run: pip install -r backend/requirements-dev.txt
+
+      - name: Testes
+        run: python -m pytest backend/tests -c backend/pytest.ini
+
+      - name: Banco novo atende a API e o gerador
+        run: |
+          docker compose exec -T api python - < database/seeds/generate_open_tickets.py
+          curl --fail --silent --show-error --location "http://localhost:8010/tickets/?page_size=1"
+          curl --fail --silent --show-error http://localhost:8010/analytics/backlog
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --no-color
