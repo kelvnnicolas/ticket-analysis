@@ -36,7 +36,7 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 
 ---
 
-## 2. STATUS (estado real do repo em 15/nov/2026)
+## 2. STATUS (estado real do repo em 13/dez/2026)
 
 ### Stack
 - **Banco:** PostgreSQL 15 (Docker) — `supportops_db` na porta **5435**, `supportops_db_test` na **5436** (tmpfs)
@@ -54,7 +54,9 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 | V3 | API REST: CRUD, paginação, filtros, bloco SLA, health check | ✅ |
 | V4 | Máquina de estados do ciclo de vida + histórico + motor de SLA (`on_track` / `at_risk` ≥80% / `breached` / `met`) | ✅ |
 | V5 | Painel web servido pela API: KPIs, gráficos SVG, backlog, tabela com filtros, registro manual de incidente | ✅ |
-| V6 | Automação n8n: notificações e alertas proativos | ⬜ **próxima** |
+| V5.1 | "Vitrine" parte 1: README, `.env`, print do painel, banco novo funcionando | ✅ na branch `feat/v5.1-vitrine` (sem push/PR) |
+| V5.1 | "Vitrine" parte 2: CI + badge, gerador de tickets abertos | ⬜ **próxima** |
+| V6 | Automação n8n: notificações e alertas proativos | ⬜ |
 | V7 | IA: classificação de ticket e sugestão de resolução | ⬜ |
 | V8 | Produção: CI/CD, migrations versionadas, observabilidade | ⬜ |
 
@@ -67,50 +69,45 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 - entidades: `/customers` etc.
 
 ### Testes
-~51 testes pytest: tickets API (22), entities + analytics (12), lifecycle (7), SLA (7), UI (3).
+52 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose).
 
 ### Dívidas técnicas conhecidas
-1. **README desatualizado no topo:** ainda se apresenta como "projeto em R/RStudio". O roadmap SupportOps só aparece no fim. É a primeira coisa que o recrutador lê.
-2. **Credenciais hardcoded** no `docker-compose.yml` (`password`) → mover para `.env` + `.env.example`.
-3. **Sem CI:** não existe `.github/workflows`.
-4. **Migrations ad hoc:** `database/init/` + `database/migrations/01_v4_lifecycle.sql` soltos, sem ferramenta de versionamento (Alembic é o caminho natural).
-5. **Dataset 100% histórico/fechado:** backlog real ≈ 0, o que limita a demo de SLA "ao vivo". Falta um gerador de tickets abertos/sintéticos.
-6. `charts/.DS_Store` versionado → limpar e reforçar o `.gitignore`.
-7. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR, README bilíngue).
+1. **Sem CI:** não existe `.github/workflows`.
+2. **Migrations ad hoc:** sem ferramenta de versionamento (Alembic é o caminho natural). Cada migração nova precisa ser montada no `docker-compose.yml` para valer em banco novo; em volume já existente, é aplicada à mão.
+3. **Dataset quase todo fechado:** backlog ≈ 0, o que limita a demo de SLA "ao vivo". Falta o gerador de tickets abertos.
+4. **API sem autenticação** e com as portas do compose abertas em todas as interfaces: não expor fora da máquina.
+5. **Pipeline sem `requirements`:** `analytics/venv` existe só localmente.
+6. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR).
+7. **Portfólio:** falta `docs/portfolio/v5.1.md` (post e bullets), a escrever quando a V5.1 fechar.
 
 ---
 
 ## 3. NEXT MOVE
 
-### Passo 1: V5.1 "Vitrine" (curto, alto impacto em portfólio) ← começar aqui
-Objetivo: quem abrir o repo entende o projeto em 30 segundos e consegue rodar em 2 minutos.
-- [ ] Reescrever o topo do README: **SupportOps — ITSM & Analytics Platform**, uma frase de valor, print/GIF do painel `/ui`, diagrama de arquitetura (CSV → Postgres → Pandas/FastAPI → Painel), quickstart com 3 comandos. Mover a seção R/V0 para "Origem do projeto".
-- [ ] `.env` + `.env.example`; tirar a senha do compose.
-- [ ] GitHub Actions: rodar pytest com serviço Postgres a cada push/PR + badge no README (adianta parte da V8, barato e visível).
-- [ ] Remover `.DS_Store` e ajustar `.gitignore`.
-- [ ] Script `database/seeds/generate_open_tickets.py`: cria N tickets abertos com timestamps relativos a "agora", para o painel mostrar `at_risk` e `breached` de verdade.
+### Passo 1: fechar a V5.1 "Vitrine" ← começar aqui
+- [ ] **CI no GitHub Actions** (`.github/workflows/test.yml`): pytest com Postgres a cada push/PR. Os testes leem `DATABASE_URL` (usuário e senha) e conectam em `localhost:5436`, no banco `POSTGRES_TEST_DB`.
+- [ ] **Badge de CI** no README.
+- [ ] **Gerador de tickets abertos** `database/seeds/generate_open_tickets.py`: N tickets com datas relativas a "agora", para o painel mostrar `at_risk` e `breached`. Depois, refazer o print.
+- [ ] `docs/portfolio/v5.1.md`.
 
-**Aceite:** CI verde, README com print, `docker compose up` limpo numa máquina nova, painel mostrando backlog > 0 com SLAs em risco.
+**Aceite:** CI verde e painel com backlog > 0 e SLAs em risco.
 
 ### Passo 2: V6 Automação (n8n)
 - [ ] Adicionar `n8n` ao `docker-compose.yml` (perfil `automation`, para não pesar o setup básico).
-- [ ] Backend: endpoint/evento de saída quando um ticket muda de estado de SLA (`on_track → at_risk`, `→ breached`) ou é reaberto. Opções: (a) webhook disparado pelo service de SLA, ou (b) n8n consultando `/analytics/backlog` por agendamento. Começar por (b), que é mais simples, e documentar a decisão.
-- [ ] Workflows exportados em JSON em `automation/n8n/`:
-  1. **Alerta SLA em risco** → e-mail/Telegram/Discord para o agente responsável
-  2. **Breach** → escalonamento (notifica supervisor + comentário no histórico)
-  3. **Resumo diário** → KPIs do dia (volume, SLA compliance, backlog, FRT)
-- [ ] Testes do contrato do webhook/endpoint.
+- [ ] Detectar mudança de estado de SLA (`on_track → at_risk`, `→ breached`) ou reabertura. Começar com o n8n consultando `/analytics/backlog` por agendamento, mais simples que webhook, e documentar a decisão.
+- [ ] Workflows em JSON em `automation/n8n/`: alerta de SLA em risco, escalonamento de breach e resumo diário.
+- [ ] Testes de contrato do endpoint.
 - [ ] `docs/automation.md` com diagrama dos fluxos.
 
 **Aceite:** demo reproduzível em que um ticket gerado entra em `at_risk` e dispara a notificação; prints no `docs/portfolio/`.
 
 ### Passo 3: V7 IA assistida
-- Classificar categoria/prioridade a partir do texto do ticket (precisa de um campo `description`; criar via migration + seed sintético).
-- Sugerir resolução a partir de tickets resolvidos parecidos (base de conhecimento simples).
-- **Obrigatório:** fallback por regras quando não houver chave de API; métricas de acurácia num conjunto rotulado; nunca bloquear o fluxo do ticket.
+- Classificar categoria/prioridade a partir do texto do ticket (`description`, com seed sintético).
+- Sugerir resolução a partir de tickets resolvidos parecidos.
+- **Obrigatório:** fallback por regras sem chave de API; acurácia medida num conjunto rotulado; nunca bloquear o fluxo do ticket.
 
 ### Passo 4: V8 Produção
-Alembic, logs estruturados, `/metrics` (Prometheus) ou equivalente, deploy demo (Render/Fly/Railway) com dados sintéticos.
+Alembic, logs estruturados, `/metrics` ou equivalente, deploy demo com dados sintéticos.
 
 ---
 
