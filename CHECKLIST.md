@@ -25,9 +25,9 @@
 | Item | Detalhe |
 |------|---------|
 | **Containerização** | `backend/Dockerfile` + `api` no `docker-compose.yml` com `restart: unless-stopped` |
-| **Testes** | 51 testes (pytest): lifecycle, SLA, CRUD, analytics, UI; banco de testes isolado `db-test` na porta 5436 |
+| **Testes** | 52 testes (pytest): lifecycle, SLA, CRUD, analytics, UI, banco novo; banco de testes isolado `db-test` na porta 5436 |
 | **SQLAlchemy** | Fixado em `<2.1` (evita troca automática para driver psycopg v3) |
-| **Docs** | `docs/api.md` (referência completa), `README.MD` com roadmap e comandos (reescrita do topo pendente: V5.1) |
+| **Docs** | `docs/api.md` (referência completa), `README.MD` reescrito na V5.1 (visão geral, print, arquitetura, quickstart) |
 | **Lint** | `pyflakes` limpo no `backend/app/` e `backend/tests/` |
 
 ---
@@ -49,7 +49,7 @@
 3. **Autenticação** — API aberta; painel expõe escrita sem auth. Necessário JWT/OIDC antes de expor fora de localhost.
 3. **Rate limiting / WAF** — não há proteção contra abuso.
 4. **Testes de contrato** — OpenAPI gerado, mas sem validação de schema em CI (ex: `schemathesis`).
-5. **Cobertura de testes** — 51 testes cobrem regras de negócio, mas não há medição de coverage (`pytest-cov`).
+5. **Cobertura de testes** — 52 testes cobrem regras de negócio, mas não há medição de coverage (`pytest-cov`).
 6. **Logs estruturados** — usa `logging.basicConfig`; V8 deve adotar JSON log + correlation ID.
 7. **CI/CD** — nenhum workflow GitHub Actions; build, test e deploy manuais.
 8. **Performance** — índices criados na migration, mas sem `EXPLAIN ANALYZE` de consultas críticas (analytics em tabelas grandes).
@@ -78,7 +78,7 @@ ticket-analisys/
 │   │   ├── static/      # V5 — index.html, styles.css, app.js
 │   │   ├── routes/      # tickets, entities, analytics
 │   │   └── services/    # lifecycle, sla
-│   ├── tests/           # 51 testes pytest
+│   ├── tests/           # 52 testes pytest
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── pytest.ini
