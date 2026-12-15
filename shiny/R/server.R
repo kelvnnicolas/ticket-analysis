@@ -114,6 +114,9 @@ app_server <- function(input, output, session) {
 
   output$badge_open <- renderText(sum(filtered()$status %in% OPEN_STATUSES))
   output$badge_breach <- renderText(overview()$open_breached)
+  # o CSS esconde o badge vazio; sem isto o Shiny nunca chegaria a preenchê-lo
+  outputOptions(output, "badge_open", suspendWhenHidden = FALSE)
+  outputOptions(output, "badge_breach", suspendWhenHidden = FALSE)
 
   output$data_status <- renderUI({
     if (db_down()) {
@@ -130,7 +133,7 @@ app_server <- function(input, output, session) {
   })
 
   help_tip <- function(text) {
-    tooltip(tags$button(type = "button", class = "help", `aria-label` = "Como é calculado", "?"), text)
+    tooltip(tags$button(type = "button", class = "help", `aria-label` = "Como é calculado", "?"), text, options = list(animation = FALSE))
   }
 
   how_compliance <- function(o) {
@@ -138,7 +141,7 @@ app_server <- function(input, output, session) {
       tags$button(type = "button", class = "help", `aria-label` = "Como calculamos a conformidade", icon("info-lg")),
       p(paste(num(o$met), "resolvidos no prazo de", num(o$met + o$breached), "resolvidos com política de SLA.")),
       p("Chamados abertos não entram na conta. Resolver no instante exato do prazo conta como cumprido."),
-      title = "Como calculamos")
+      title = "Como calculamos", options = list(animation = FALSE))
   }
 
   kpi <- function(label, value, help = NULL, alert = FALSE) {

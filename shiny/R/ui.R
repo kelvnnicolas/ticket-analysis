@@ -34,7 +34,7 @@ sidebar <- function() {
       `aria-label` = "Recolher menu", `aria-expanded` = "true", icon("chevron-left")),
     div(class = "search",
       icon("search"),
-      tags$input(type = "search", id = "nav-search", placeholder = "Nº do chamado ou tela",
+      tags$input(type = "search", id = "nav-search", placeholder = "Nº ou nome da tela",
         `aria-label` = "Buscar chamado pelo número ou abrir uma tela", autocomplete = "off"),
       tags$kbd(id = "search-kbd", "Ctrl K"),
       tags$span(id = "search-status", class = "sr-only", role = "status")
@@ -180,7 +180,8 @@ app_ui <- function() {
     padding = 0, gap = 0, fillable_mobile = TRUE,
     tags$head(
       tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
-      tags$link(rel = "stylesheet", href = "css/supportops.css")
+      tags$link(rel = "stylesheet", href = "css/supportops.css"),
+      tags$link(rel = "icon", href = "data:,")
     ),
     div(class = "shell", id = "shell",
       sidebar(),
