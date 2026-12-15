@@ -15,7 +15,7 @@ tickets <- data.frame(
   id = 1:7,
   status = c("New", "Assigned", "In Progress", "Resolved", "Closed", "Closed", "New"),
   date_opened = c(h(1), h(19.3), h(25), h(100), h(200), h(24 * 40), h(5)),
-  date_resolved = c(NA, NA, NA, h(76), h(100), h(24 * 40 - 10), NA),
+  date_resolved = .POSIXct(c(NA, NA, NA, h(76), h(100), h(24 * 40 - 10), NA), tz = "UTC"),
   resolution_time_hours = c(NA, NA, NA, 24, 100, 10, NA),
   sla_limit_hours = c(24, 24, 24, 24, 72, 48, NA),
   priority = c("High", "High", "High", "High", "Low", "Medium", NA),
@@ -48,6 +48,14 @@ check("período conta a partir do chamado mais recente",
 check("filtros ativos viram chips", identical(names(active_filters(modifyList(f, list(status = "New", period = "30")))), c("status", "period")))
 
 check("CSV neutraliza fórmula", identical(csv_safe(c("=1+1", "@x", "-2", "ok", NA)), c("'=1+1", "'@x", "'-2", "ok", NA)))
+
+source("shiny/R/labels.R")
+file <- tempfile(fileext = ".csv")
+sample <- transform(t, issue_type = c("=HYPERLINK(1)", rep("VPN Issue", 6)), description = NA, operating_system = "Linux", customer = "Cliente")
+write_report(sample, file)
+report <- read.csv2(file, fileEncoding = "UTF-8-BOM")
+check("exportação leva todas as linhas e neutraliza fórmula",
+  nrow(report) == 7 && report$incidente[1] == "'=HYPERLINK(1)" && report$incidente[2] == "Falha na VPN")
 
 if (failures) stop(failures, " verificação(ões) falharam", call. = FALSE)
 cat("Todas as verificações passaram.\n")

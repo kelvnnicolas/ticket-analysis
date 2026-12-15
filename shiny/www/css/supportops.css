@@ -255,6 +255,32 @@ h2 { font-size: .95rem; font-weight: 600; margin-bottom: 12px; }
 .shiny-notification-error { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger), 0 10px 30px rgba(60, 45, 25, .18); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
+/* ---------- toggle e exportação ---------- */
+.filters .form-switch { margin: 0 0 7px; font-size: .84rem; }
+.filters .form-switch label { font-size: .84rem; font-weight: 500; color: var(--ink); margin: 0; }
+.panel:has(.export-btn) > h2 { float: left; line-height: 32px; }
+.export-btn { float: right; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.export-btn + .loadable { clear: both; }
+
+/* ---------- linha clicável e detalhe ---------- */
+#tbl_tickets .rt-tbody .rt-tr, #tbl_queue .rt-tbody .rt-tr { cursor: pointer; }
+.row-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.offcanvas { --bs-offcanvas-width: 440px; --bs-offcanvas-transition: transform var(--dur-panel) var(--ease-out); }
+.offcanvas.hiding { --bs-offcanvas-transition: transform var(--dur-panel) var(--ease-in); }
+.offcanvas-title { font-size: 1.05rem; margin: 0; }
+.detail-id { margin: 0; font-size: .78rem; color: var(--ink-soft); }
+.detail-title { font-size: 1.15rem; font-weight: 650; }
+.detail-section { margin-top: 20px; font-size: .95rem; font-weight: 600; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 0; }
+.facts > div:last-child { grid-column: 1 / -1; }
+.facts dt { font-size: .72rem; font-weight: 600; color: var(--ink-soft); }
+.facts dd { margin: 0; font-size: .86rem; overflow-wrap: anywhere; }
+.timeline { padding-left: 18px; font-size: .84rem; }
+.timeline li { margin-bottom: 8px; }
+.timeline span { margin-left: 8px; color: var(--ink-soft); }
+.timeline p { margin: 2px 0 0; }
+.modal.fade .modal-dialog { transition: transform var(--dur-panel) var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
   .loadable.is-loading::after { background-image: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

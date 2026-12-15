@@ -66,7 +66,8 @@ filter_bar <- function() {
     filter_select("status", "Status", choices_of(STATUS_LABEL)),
     filter_select("agent", "Analista", NULL),
     shinyWidgets::radioGroupButtons("period", "Período",
-      choices = c("7d" = "7", "30d" = "30", "90d" = "90", "Tudo" = "all"), selected = "all")
+      choices = c("7d" = "7", "30d" = "30", "90d" = "90", "Tudo" = "all"), selected = "all"),
+    input_switch("breach_only", "Só fora do SLA")
   )
 }
 
@@ -104,7 +105,9 @@ view_panels <- function() {
         panel_card("Problemas mais frequentes", plot_box("chart_issues"), wide = TRUE))),
     nav_panel_hidden("tickets",
       div(class = "grid",
-        panel_card("Chamados", table_box("tbl_tickets"), wide = TRUE))),
+        panel_card("Chamados",
+          actionButton("export_open", "Exportar CSV", icon = icon("download"), class = "btn-sm export-btn"),
+          table_box("tbl_tickets"), wide = TRUE))),
     nav_panel_hidden("agents",
       div(class = "grid",
         panel_card("Volume por analista", plot_box("chart_agent"), wide = TRUE),
@@ -115,15 +118,37 @@ view_panels <- function() {
 
 methodology <- function() {
   tags$section(class = "panel prose",
-    tags$h2("Como os números são calculados"),
-    tags$ul(
-      tags$li("SLA em horas corridas: Alta 24 h, Média 48 h, Baixa 72 h, contadas da abertura."),
-      tags$li("Em risco: chamado aberto com 80% ou mais do prazo consumido."),
-      tags$li("MTTR: média de horas entre abertura e resolução dos chamados resolvidos ou fechados."),
-      tags$li("FRT: média de horas do primeiro Novo ao primeiro Em andamento."),
-      tags$li("Conformidade: resolvidos dentro do prazo sobre todos os resolvidos com política.")
-    ),
-    tags$p("Os dados são sintéticos e vêm do PostgreSQL do SupportOps.")
+    tags$h2("Metodologia / Sobre os dados"),
+    accordion(id = "method", open = "SLA e relógio",
+      accordion_panel("SLA e relógio",
+        tags$ul(
+          tags$li("Prazo em horas corridas a partir da abertura: Alta 24 h, Média 48 h, Baixa 72 h."),
+          tags$li("Em risco: chamado aberto com 80% ou mais do prazo consumido."),
+          tags$li("Vencido: aberto além do prazo, ou resolvido depois dele."),
+          tags$li("A reabertura volta a contar a partir da abertura original."))),
+      accordion_panel("Indicadores",
+        tags$ul(
+          tags$li("MTTR: média de horas entre abertura e resolução dos chamados resolvidos ou fechados."),
+          tags$li("FRT: média de horas do primeiro Novo ao primeiro Em andamento."),
+          tags$li("Conformidade: resolvidos dentro do prazo sobre todos os resolvidos com política."),
+          tags$li("O gráfico de volume por analista não inclui chamados sem analista."))),
+      accordion_panel("Filtros e período",
+        p("7d, 30d e 90d contam a partir do chamado mais recente da base, pela data de abertura."),
+        p("Os filtros valem para todas as telas, os badges do menu e a exportação.")),
+      accordion_panel("Sobre os dados",
+        p("Os dados são sintéticos e vêm do PostgreSQL do SupportOps. O app só faz leitura."),
+        p("Os cálculos seguem os da API do projeto e são conferidos por shiny/tests/test_parity.R."),
+        p("A base não registra a data da carga; o rodapé do menu mostra quando o banco foi lido."))
+    )
+  )
+}
+
+ticket_drawer <- function() {
+  div(class = "offcanvas offcanvas-end", id = "ticket-drawer", tabindex = "-1", `aria-labelledby` = "drawer-title",
+    div(class = "offcanvas-header",
+      tags$h2(class = "offcanvas-title", id = "drawer-title", "Detalhe do chamado"),
+      tags$button(type = "button", class = "btn-close", `data-bs-dismiss` = "offcanvas", `aria-label` = "Fechar")),
+    div(class = "offcanvas-body", uiOutput("ticket_detail"))
   )
 }
 
@@ -172,6 +197,7 @@ app_ui <- function() {
         view_panels()
       )
     ),
+    ticket_drawer(),
     tags$script(src = "js/supportops.js")
   )
 }

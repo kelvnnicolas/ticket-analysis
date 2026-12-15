@@ -45,6 +45,7 @@ app_server <- function(input, output, session) {
     for (k in c("priority", "category", "status", "agent", "period")) {
       if (!is.null(input[[k]])) f[[k]] <- input[[k]]
     }
+    f$breach_only <- isTRUE(input$breach_only)
     f
   })
   filtered <- reactive(apply_filters(tickets(), filters()))
@@ -132,6 +133,14 @@ app_server <- function(input, output, session) {
     tooltip(tags$button(type = "button", class = "help", `aria-label` = "Como é calculado", "?"), text)
   }
 
+  how_compliance <- function(o) {
+    popover(
+      tags$button(type = "button", class = "help", `aria-label` = "Como calculamos a conformidade", icon("info-lg")),
+      p(paste(num(o$met), "resolvidos no prazo de", num(o$met + o$breached), "resolvidos com política de SLA.")),
+      p("Chamados abertos não entram na conta. Resolver no instante exato do prazo conta como cumprido."),
+      title = "Como calculamos")
+  }
+
   kpi <- function(label, value, help = NULL, alert = FALSE) {
     div(class = paste("kpi", if (alert) "is-alert"),
       p(class = "kpi-label", label, help),
@@ -157,7 +166,7 @@ app_server <- function(input, output, session) {
       kpi("Em risco", num(sum(q$sla_state == "at_risk"))),
       kpi("Resolvidos no prazo", num(o$met)),
       kpi("Resolvidos fora do prazo", num(o$breached), alert = o$breached > 0),
-      kpi("Conformidade SLA", num(o$compliance, "%")))
+      kpi("Conformidade SLA", num(o$compliance, "%"), how_compliance(o)))
   })
 
   output$chart_trend <- plotly::renderPlotly(trend_chart(weekly_trend(filtered())))
@@ -195,4 +204,43 @@ app_server <- function(input, output, session) {
   output$tbl_tickets <- reactable::renderReactable(tickets_table(filtered()))
   output$tbl_queue <- reactable::renderReactable(queue_table(backlog(filtered())))
   output$tbl_agents <- reactable::renderReactable(agents_table(agent_stats(filtered())))
+
+  # ---- detalhe do chamado: busca na base toda, independe dos filtros ----
+  opened_ticket <- reactiveVal(NULL)
+  open_ticket <- function(id) {
+    opened_ticket(id)
+    session$sendCustomMessage("drawer", TRUE)
+  }
+  observeEvent(input$ticket_open, {
+    if (input$ticket_open %in% tickets()$id) open_ticket(input$ticket_open)
+  })
+  observeEvent(input$search_ticket, {
+    if (input$search_ticket %in% tickets()$id) open_ticket(input$search_ticket)
+    else session$sendCustomMessage("notfound", paste("Chamado", input$search_ticket, "não encontrado."))
+  })
+  output$ticket_detail <- renderUI({
+    req(opened_ticket())
+    ticket <- tickets()[tickets()$id == opened_ticket(), ]
+    req(nrow(ticket) == 1)
+    ticket_detail(ticket, history()[history()$ticket_id == ticket$id, ])
+  })
+  outputOptions(output, "ticket_detail", suspendWhenHidden = FALSE)
+
+  # ---- exportação ----
+  observeEvent(input$export_open, {
+    showModal(modalDialog(
+      title = "Exportar relatório",
+      p(paste("O CSV terá", nrow(filtered()), "chamados, respeitando os filtros aplicados.")),
+      footer = tagList(modalButton("Cancelar"), downloadButton("export_csv", "Baixar CSV", class = "btn-primary")),
+      easyClose = TRUE))
+  })
+  output$export_csv <- downloadHandler(
+    filename = function() format(Sys.Date(), "supportops-%Y-%m-%d.csv"),
+    content = function(file) {
+      write_report(filtered(), file)
+      removeModal()
+      showNotification("Exportação concluída", duration = 3)
+    },
+    contentType = "text/csv; charset=utf-8"
+  )
 }

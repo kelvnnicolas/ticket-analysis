@@ -26,9 +26,17 @@ base_table <- function(data, columns, codes = NULL, ...) {
     rowClass = if (!is.null(codes)) function(index) if (codes[index] %in% "breached") "is-breached", ...)
 }
 
+# O botão no título abre o detalhe pelo teclado; o clique na linha também abre.
+title_column <- function(ids) {
+  reactable::colDef("Incidente", minWidth = 190, html = TRUE, cell = function(value, index) {
+    sprintf('<button type="button" class="row-link" data-ticket="%d">%s</button>',
+            as.integer(ids[index]), htmltools::htmlEscape(value))
+  })
+}
+
 tickets_table <- function(t) {
   base_table(tickets_frame(t), codes = t$sla_state, defaultPageSize = 10, searchable = TRUE, columns = list(
-    id = reactable::colDef("Nº", width = 70), title = reactable::colDef("Incidente", minWidth = 180),
+    id = reactable::colDef("Nº", width = 70), title = title_column(t$id),
     category = reactable::colDef("Categoria"),
     priority = pill_column("Prioridade", t$priority, "prio"),
     status = pill_column("Status", t$status, "status", minWidth = 130),
@@ -40,7 +48,7 @@ queue_table <- function(q) {
   d <- tickets_frame(q)[, c("id", "title", "priority", "sla", "agent")]
   d$due <- due_text(q$remaining_hours)
   base_table(d, codes = q$sla_state, defaultPageSize = 8, columns = list(
-    id = reactable::colDef("Nº", width = 70), title = reactable::colDef("Incidente", minWidth = 180),
+    id = reactable::colDef("Nº", width = 70), title = title_column(q$id),
     priority = pill_column("Prioridade", q$priority, "prio"), sla = pill_column("SLA", q$sla_state, "sla"),
     agent = reactable::colDef("Analista"), due = reactable::colDef("Prazo", minWidth = 130)))
 }

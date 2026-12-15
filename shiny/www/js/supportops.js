@@ -120,6 +120,30 @@
     if (remove) Shiny.setInputValue('remove_filter', remove.dataset.remove, { priority: 'event' });
   });
 
+  /* ---------- detalhe do chamado ---------- */
+  const drawerEl = $('#ticket-drawer');
+  let opener = null;
+  document.addEventListener('click', (event) => {
+    let target = event.target.closest('[data-ticket]');
+    if (!target && !event.target.closest('button, a, input')) {
+      const row = event.target.closest('.rt-tbody .rt-tr');
+      target = row && row.querySelector('[data-ticket]');
+    }
+    if (!target) return;
+    opener = target;
+    Shiny.setInputValue('ticket_open', Number(target.dataset.ticket), { priority: 'event' });
+  });
+  Shiny.addCustomMessageHandler('drawer', (_open) => {
+    if (mobile.matches) setDrawer(false);
+    if (!drawerEl.contains(document.activeElement) && !opener?.isConnected) opener = document.activeElement;
+    window.bootstrap.Offcanvas.getOrCreateInstance(drawerEl).show();
+  });
+  drawerEl.addEventListener('hidden.bs.offcanvas', () => {
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  });
+  Shiny.addCustomMessageHandler('notfound', (message) => notFound(message));
+
   /* ---------- vazio e erro ---------- */
   Shiny.addCustomMessageHandler('state', (state) => {
     const block = $('#state');
