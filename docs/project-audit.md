@@ -1,5 +1,19 @@
 # Auditoria do SupportOps
 
+## Validação da V5.2
+
+Revisão de 15 de dezembro de 2026 na `main`, incluindo as alterações locais do gerador de demonstração.
+
+| Etapa | Evidência e observação |
+| --- | --- |
+| 1. Triagem na fila operacional | O filtro **Em risco** reduziu a fila de 15 chamados a 4 na sessão verificada. O cartão **Próximo vencimento** abriu o detalhe com prazo, responsável e histórico. Os estados aparecem com texto, símbolo e cor. [Captura de referência da fila](img/dashboard.png) |
+| 2. Recorte no painel Shiny | Escolher **30d** aplicou o filtro e exibiu o chip removível. Remover o chip restaurou **Tudo**. Em 1280 × 720, o cartão de conformidade passa sozinho para a linha seguinte, deslocando o gráfico para baixo. [Captura de referência da visão geral](img/shiny-desktop.png) |
+| 3. Detalhe e exportação no Shiny | O detalhe abriu na lateral com meta, prazo e histórico. `Esc` fechou o painel. A exportação da base completa produziu um CSV com 215 chamados e 14 colunas. A árvore de acessibilidade da tabela ainda expõe os rótulos em inglês `Search` e `Sort`. [Captura de referência do detalhe](img/shiny-detalhe.png) |
+
+O backend passou em **57 testes pytest**, com um aviso de depreciação do `TestClient`. A lógica em R passou em **15 verificações** e a comparação entre Shiny e API passou em **17**, incluindo volume, tempos, conformidade e fila. O [GitHub Actions da revisão publicada `2055231`](https://github.com/kelvnnicolas/ticket-analysis/actions/runs/49569336111) passou com a suíte do backend. O Shiny foi verificado localmente.
+
+A revisão visual cobriu o fluxo de desktop no navegador embutido. As capturas de celular do repositório servem de referência visual. Acessibilidade assistiva, dispositivos físicos e desempenho comparativo exigem verificações próprias.
+
 ## Validação da V5.1
 
 Revisão de 14 de dezembro de 2026 no checkout `feat/v5.1-vitrine`.

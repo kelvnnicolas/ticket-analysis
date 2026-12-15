@@ -1,24 +1,22 @@
-# SupportOps | Gestão de incidentes e SLA
+# SupportOps | Gestão de incidentes e análise de SLA
 
-[![tests](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml/badge.svg)](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
+O **SupportOps** é um projeto de portfólio de operações de suporte. Na **fila operacional**, o analista vê qual chamado está prestes a vencer, quem está atendendo e o histórico do caso. No **painel analítico em R/Shiny**, a liderança investiga onde os prazos estouram e exporta o recorte para revisão com a equipe.
 
-**Quais chamados exigem ação agora, quem está atendendo e quanto tempo resta?** O SupportOps reúne essas respostas em um painel de service desk. A demonstração acompanha a operação desde o registro de um incidente até a resolução, com fila por prazo, histórico de atendimento e indicadores para a liderança.
+Demonstração local com **200 chamados históricos simulados** e **15 chamados abertos gerados**. A aplicação usa FastAPI, PostgreSQL, R/Shiny e Docker Compose.
 
-Projeto de portfólio de **Support Operations, ITSM e engenharia de dados**, com 200 chamados históricos simulados e 15 chamados abertos gerados para a demo.
+[![Testes do backend](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml/badge.svg)](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
 
-> **EN** · SupportOps is a local IT service desk demo with an SLA-prioritized queue, incident lifecycle, status history and operational analytics. Built with FastAPI, PostgreSQL and Docker, using synthetic data.
+[Rode a demo](#rode-a-demo) · [Painel R/Shiny](#painel-analítico-em-rshiny) · [Roteiro de apresentação](docs/portfolio/v5.1.md#roteiro-de-três-minutos) · [Guia ITSM](docs/itsm-demo.md)
 
-[Rodar a demo](#rode-a-demo) · [Roteiro de apresentação](docs/portfolio/v5.1.md) · [Jira Service Management e ServiceNow](docs/itsm-demo.md) · [GitHub Actions](https://github.com/kelvnnicolas/ticket-analysis/actions/workflows/test.yml)
-
-![Painel do SupportOps com contadores de chamados vencidos, em risco e em dia acima da fila](docs/img/dashboard.png)
+![Fila do SupportOps com próximo vencimento, contadores por estado e barras de consumo do SLA](docs/img/dashboard.png)
 
 ## O que a demo mostra
 
-| Decisão no service desk | Evidência no SupportOps |
+| Decisão | O que conferir |
 | --- | --- |
-| **Qual incidente atender primeiro?** | A fila ordena chamados abertos pelo prazo de resolução. Os casos em risco aparecem a partir de 80% do prazo consumido. |
-| **Quem está conduzindo o atendimento e o que já foi feito?** | O chamado reúne responsável, status, prazo e histórico de transições com data e notas. A API valida as mudanças de estado. |
-| **Onde revisar a triagem ou a meta de SLA?** | O painel mostra conformidade por prioridade e tempo de resolução médio e P90. Na base simulada, **54 de 74** chamados de prioridade alta venceram o prazo de 24 h. |
+| **Qual chamado atender primeiro?** | Filtre a fila por vencidos, em risco ou em dia. A régua marca 80% do prazo consumido e o próximo vencimento abre o chamado diretamente. |
+| **O que já foi feito no incidente?** | No detalhe, confira o responsável, o prazo e o histórico de status com notas. A API valida cada transição, inclusive na reabertura. |
+| **Qual prioridade merece revisão?** | No cenário simulado, **54 de 74** chamados de alta prioridade ultrapassaram a meta de 24 h. O painel analítico permite investigar o recorte por período, prioridade e categoria. |
 
 ## Rode a demo
 
@@ -30,79 +28,65 @@ docker compose up -d --build --wait api
 docker compose exec -T api python - --replace < database/seeds/generate_open_tickets.py
 ```
 
-Abra o [painel operacional](http://localhost:8010/ui) ou explore a [API no Swagger](http://localhost:8010/docs). A configuração padrão publica as portas em `127.0.0.1`. A API permite escrita sem autenticação e é destinada à demonstração local.
+Abra a [fila operacional](http://localhost:8010/ui) ou o [Swagger da API](http://localhost:8010/docs). A configuração padrão publica as portas em `127.0.0.1`. A API permite escrita sem autenticação e se destina à demonstração local.
 
-Em um banco novo, o painel começa com **215 chamados**, dos quais **15 abertos**. Logo após gerar a fila, há 5 em dia, 5 em risco e 5 vencidos. Rode o gerador novamente antes de apresentar. `--replace` substitui os chamados marcados pelo gerador e preserva os registros manuais.
+Em um banco novo, são **215 chamados**. Logo após gerar a fila, há 5 em dia, 5 em risco e 5 vencidos. Execute o gerador antes de apresentar para renovar os prazos da fila. `--replace` substitui apenas os chamados criados pelo próprio gerador.
 
-1. Na **Fila**, veja os contadores por situação de prazo e o backlog. Identifique um chamado vencido e outro em risco, e use o tempo restante para justificar a ordem de atendimento.
-2. Em **Novo incidente**, registre `VPN indisponível para a equipe financeira` com categoria **Rede** (`Network` na API), prioridade **Alta** (`High`) e um agente. Avance de **Novo** a **Atribuído**, **Em andamento** e **Resolvido**. Confirme a nota no histórico e o SLA **Cumprido**.
-3. Reabra o chamado como **Em andamento**. O incidente volta ao backlog, conserva o histórico e volta a contar a partir da abertura original. [Roteiro completo e critérios de aceite](docs/itsm-demo.md#demonstração-no-supportops)
+1. Na **Fila**, compare um chamado vencido com outro em risco e abra o próximo vencimento.
+2. Em **Novo incidente**, registre uma falha de VPN com prioridade **Alta**, categoria **Rede** e um agente. Avance até **Resolvido** e confira a nota no histórico.
+3. Reabra o incidente como **Em andamento** e confirme seu retorno à fila com o prazo original. [Cenário completo](docs/itsm-demo.md#demonstração-no-supportops)
+
+## Painel analítico em R/Shiny
+
+O Shiny consulta o mesmo PostgreSQL em modo somente leitura. Use-o para comparar conformidade, tempos de atendimento e volume, filtrar por período e prioridade, abrir o histórico de um chamado e exportar os dados filtrados em CSV.
+
+![Detalhe de chamado no painel analítico em Shiny, com prazo, prioridade e histórico](docs/img/shiny-detalhe.png)
+
+Com o banco da demo no ar, execute na raiz do repositório com R 4.5.
+
+```bash
+Rscript shiny/install.R
+Rscript -e 'shiny::runApp("shiny", host = "127.0.0.1", port = 3838)'
+```
+
+Abra o [painel analítico](http://127.0.0.1:3838). A conexão usa `SUPPORTOPS_DB_HOST`, `SUPPORTOPS_DB_PORT`, `SUPPORTOPS_DB_USER`, `SUPPORTOPS_DB_PASSWORD` e `SUPPORTOPS_DB_NAME`. Por padrão, o aplicativo lê os `POSTGRES_*` do `.env` e conecta em `127.0.0.1:5435`.
+
+[Visão geral do Shiny](docs/img/shiny-desktop.png) · [Versão mobile](docs/img/shiny-mobile.png) · [Decisões de UI e UX](docs/design-painel.md)
 
 ## ITSM aplicado
 
-O **Jira Service Management** contextualiza tipos de solicitação, filas de agentes, JQL e metas de SLA. O **ServiceNow ITSM** contextualiza triagem por impacto e urgência, atribuição e registros de **Task SLA**. O guia aplica o mesmo incidente de VPN aos dois produtos e mostra como comparar as regras com as da demo. A execução do SupportOps usa sua própria API e seu banco, com Jira Service Management e ServiceNow como referências de processo. [Guia de ITSM](docs/itsm-demo.md)
+O [guia ITSM](docs/itsm-demo.md) documenta o mesmo incidente de VPN em dois roteiros de laboratório independentes da execução local do SupportOps. No **Jira Service Management Cloud**, o foco é triagem em filas, JQL e condições de SLA. No **ServiceNow ITSM**, o foco é prioridade por impacto e urgência, atribuição e acompanhamento do **Task SLA**.
 
-## Arquitetura e qualidade
+## Arquitetura e verificação
 
 ```mermaid
 flowchart LR
-    Seed["Dataset simulado + gerador de backlog"] --> DB[("PostgreSQL 15")]
-    DB <--> API["FastAPI · chamados, SLA e métricas ao vivo"]
-    API <--> UI["Painel web · HTML, CSS e JavaScript"]
-    DB --> Batch["Python / Pandas · análise em lote"]
-    Batch --> Files["Relatórios CSV e JSON"]
+    Seed["Dataset simulado e gerador de chamados"] --> DB[("PostgreSQL 15")]
+    DB <--> API["FastAPI · chamados, SLA e métricas"]
+    API <--> UI["Fila operacional · HTML, CSS e JavaScript"]
+    DB --> Shiny["R/Shiny · análise, histórico e CSV"]
+    DB --> Batch["Python/Pandas · relatórios em lote"]
 ```
 
-O motor de SLA usa horas corridas, com metas de **24 h, 48 h e 72 h** conforme a prioridade. O indicador de primeira resposta mede o intervalo entre **Novo** e **Em andamento** como aproximação do início do atendimento. A conformidade usa os chamados resolvidos ou fechados com política vinculada. [Definições e limites das métricas](docs/metrics.md)
+O SLA conta horas corridas, com metas de **24 h, 48 h e 72 h** conforme a prioridade. O FRT da demo usa a primeira entrada em **Em andamento** como aproximação do início do atendimento. A conformidade considera chamados resolvidos ou fechados com política vinculada. [Definições das métricas](docs/metrics.md)
 
-A suíte pytest cobre transições, reabertura, SLA, consultas e inicialização em banco vazio. O GitHub Actions executa a suíte e testa a API em uma stack criada pelo Compose.
+O GitHub Actions executa o pytest e um teste da API em banco novo. Os testes locais em R cobrem filtros, regras de SLA, exportação e paridade de indicadores com a API.
 
 ```bash
 python3.13 -m venv backend/venv
 backend/venv/bin/pip install -r backend/requirements-dev.txt
 docker compose up -d --wait db-test
 backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini
+
+Rscript shiny/tests/test_logic.R
+# Com API e banco da demo ativos
+Rscript shiny/tests/test_parity.R
 ```
 
-[API e desenvolvimento](docs/api.md) · [Modelo de dados](docs/data-model.md) · [Decisões técnicas](docs/decisions.md) · [Checklist de evolução](CHECKLIST.md)
-
-## UI & Design
-
-Além do painel operacional, o repositório tem um painel analítico em R/Shiny, em [`shiny/`](shiny/). Ele só lê o banco e repete as regras de SLA e métricas da API.
-
-![Painel analítico em Shiny com menu lateral translúcido, filtros, indicadores e gráficos](docs/img/shiny-desktop.png)
-
-Com o banco da demo no ar, na raiz do repositório (R 4.5):
-
-```bash
-Rscript shiny/install.R
-Rscript -e 'shiny::runApp("shiny", launch.browser = TRUE)'
-```
-
-A conexão usa `SUPPORTOPS_DB_HOST`, `_PORT`, `_USER`, `_PASSWORD` e `_NAME`; sem elas, lê os `POSTGRES_*` do `.env` e conecta em `127.0.0.1:5435`. Testes: `Rscript shiny/tests/test_logic.R` (sem banco) e `Rscript shiny/tests/test_parity.R` (compara os números com a API no ar).
-
-| Componente | Comportamento |
-| --- | --- |
-| Menu lateral | Seis visões, badges de abertos e de SLA vencido, busca por número ou tela (`Ctrl+K` / `⌘K`), modo só ícones; no celular vira gaveta |
-| Filtros | Prioridade, categoria, status, analista, período (7d, 30d, 90d, tudo) e só fora do SLA, com chips removíveis |
-| Estados | Skeleton na carga, tela vazia com limpeza de filtros, erro de conexão com nova tentativa e avisos no canto |
-| Chamados | Tabela com pílulas, detalhe em painel lateral com histórico e exportação CSV |
-| Ajuda | Tooltips em MTTR, FRT e conformidade, popover com a conta da conformidade e accordion de metodologia |
-
-Decisões de motion:
-
-- Indicador do menu desliza em 280 ms (`cubic-bezier(.2,.8,.2,1)`); micro-interações em 150 ms; painéis em 250 ms; nada passa de 400 ms.
-- Animam-se `opacity` e `transform`; a largura do menu é a exceção, e o fim dela redimensiona os gráficos.
-- A troca de filtro faz um fade em CSS nos gráficos, sem animar os dados do plotly; os KPIs contam só na primeira carga.
-- `prefers-reduced-motion` desliga transições, shimmer e contagem.
-- `backdrop-filter` só no menu, com fundo sólido onde não há suporte. Uma cor de destaque; vermelho apenas para SLA vencido e erro.
-
-Limites: os dados não registram a data da carga, então o rodapé mostra quando o banco foi lido. O período conta a partir do chamado mais recente. No celular, as tabelas rolam na horizontal.
-
-[Celular](docs/img/shiny-mobile.png) · [menu no celular](docs/img/shiny-mobile-menu.png) · [detalhe do chamado](docs/img/shiny-detalhe.png)
+[API e desenvolvimento](docs/api.md) · [Modelo de dados](docs/data-model.md) · [Auditoria técnica](docs/project-audit.md) · [Checklist](CHECKLIST.md)
 
 ## Origem do projeto
 
-O SupportOps, antes **IT Support Ticket Analysis**, começou com [uma análise exploratória em R](script.R) dos [200 chamados simulados](data/tickets.csv). A análise de categorias e tempos de resolução evoluiu para uma fila operacional de incidentes. Para reproduzir a etapa inicial, abra `ticket-analysis.Rproj` no RStudio e execute `script.R` com `tidyverse` e `lubridate`. Os resultados históricos estão em [charts/](charts/).
+O SupportOps começou como **IT Support Ticket Analysis**, uma [análise exploratória em R](script.R) de [200 chamados simulados](data/tickets.csv). A análise evoluiu para uma fila operacional e um painel analítico. A etapa original continua disponível em `ticket-analysis.Rproj` e usa `tidyverse` e `lubridate`. [Gráficos da análise original](charts/)
 
-**Kelvin** · [GitHub](https://github.com/kelvnnicolas) · Suporte técnico, Support Operations, dados e backend.
+**Kelvin** · Suporte técnico, Support Operations, dados e backend. [GitHub](https://github.com/kelvnnicolas)

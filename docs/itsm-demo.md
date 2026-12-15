@@ -1,6 +1,6 @@
 # Guia de demonstração ITSM
 
-O SupportOps demonstra **gestão de incidentes** com dados simulados. Este guia usa o mesmo caso para explicar triagem, atribuição, restauração e SLA no SupportOps, no Jira Service Management Cloud e no ServiceNow ITSM. O comparativo dos fornecedores foi conferido na documentação oficial. Os exercícios externos são roteiros para ambientes de laboratório, com execução independente do SupportOps.
+O SupportOps demonstra **gestão de incidentes** com dados simulados. Este guia usa o mesmo caso para explicar triagem, atribuição, restauração e SLA. A demonstração executada usa FastAPI e PostgreSQL locais. As seções de Jira Service Management Cloud e ServiceNow ITSM são roteiros de laboratório baseados na documentação oficial, para execução independente nas respectivas instâncias.
 
 ## Cenário de triagem
 
@@ -54,6 +54,8 @@ project = SOP
 AND "Time to resolution" = running()
 AND "Time to resolution" < remaining("2h")
 ```
+
+Para uma fila preventiva que exclua chamados já vencidos, acrescente `AND "Time to resolution" >= remaining("0h")`. [Funções JQL de SLA](https://support.atlassian.com/jira-service-management-cloud/docs/write-jql-queries-for-slas/)
 
 **Evidências para a apresentação** · Mostre a fila ordenada pelo SLA, o item com responsável e o relógio de resolução concluído. Se configurar primeira resposta, mostre o efeito de uma nota interna e de uma resposta pública do agente. [Filas](https://support.atlassian.com/jira-service-management-cloud/docs/what-are-queues/) · [Resposta pública e SLA](https://support.atlassian.com/jira/kb/time-to-first-response-sla-doesnt-stop-when-agent-adds-a-comment-to-the-ticket/)
 
