@@ -115,7 +115,7 @@ h2 { font-size: .95rem; font-weight: 600; margin-bottom: 12px; }
 .badge-count.is-alert { background: var(--danger); color: #fff; }
 
 .status-card { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius); background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .8); }
-.status-card > div { min-width: 0; }
+.status-card > .shiny-html-output { display: block; flex: 1; min-width: 0; }
 .status-card p { margin: 0; font-size: .72rem; line-height: 1.4; }
 .status-card .status-line { font-weight: 600; }
 .status-sub { color: var(--ink-soft); }
@@ -183,6 +183,79 @@ h2 { font-size: .95rem; font-weight: 600; margin-bottom: 12px; }
   .filters .shiny-input-container { flex: 1 1 140px; min-width: 0; }
 }
 
+/* ---------- período como pílula segmentada ---------- */
+.filters .radio-group-buttons .btn-group { padding: 3px; gap: 2px; border-radius: 99px; background: rgba(60, 45, 25, .08); }
+.filters .radio-group-buttons .btn {
+  min-height: 30px; padding: 4px 14px; margin: 0; border: 0; border-radius: 99px !important;
+  background: transparent; color: var(--ink-soft); font-size: .82rem; font-weight: 600;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.filters .radio-group-buttons .btn-check:checked + .btn { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 45, 25, .18); }
+.filters .radio-group-buttons .btn-check:focus-visible + .btn { outline: 2px solid var(--accent); }
+
+/* ---------- chips ---------- */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--gap); font-size: .8rem; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); animation: fade-in var(--dur-micro) var(--ease-out); }
+.chip button { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); line-height: 1; }
+.chip button:hover { background: var(--accent-soft); color: var(--ink); }
+.chips a { margin-left: 4px; font-weight: 600; }
+
+/* ---------- vazio e erro ---------- */
+.state > div { display: none; flex-direction: column; align-items: center; gap: 10px; padding: 56px 20px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.state .nav-icon { width: 2rem; height: 2rem; color: var(--ink-soft); }
+.state p { margin: 0; }
+.state[data-state="empty"] .state-empty, .state[data-state="error"] .state-error { display: flex; animation: fade-in var(--dur-panel) var(--ease-out); }
+/* Metodologia não depende de dados e continua visível */
+.content.has-state:not([data-view="methodology"]) > .tabbable { display: none; }
+.content[data-view="methodology"] .state { display: none; }
+
+/* ---------- skeleton e atualização ---------- */
+.loadable { position: relative; min-width: 0; }
+.loadable.is-loading { min-height: var(--h); }
+.loadable.is-loading::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--radius-sm);
+  background: #ece7df; overflow: hidden;
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+  background-size: 40% 100%; background-repeat: no-repeat;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.loadable.is-fresh { animation: fade-in var(--dur-panel) var(--ease-out); }
+.recalculating { opacity: .6; transition: opacity var(--dur-micro) var(--ease-in) .15s; }
+.loadable > .shiny-html-output .kpis { margin-bottom: var(--gap); }
+
+/* ---------- ajuda ---------- */
+.help { display: inline-grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-soft); font-size: .68rem; font-weight: 700; }
+
+/* ---------- tabelas ---------- */
+.reactable { font-size: .84rem; }
+.rt-th { color: var(--ink-soft); font-size: .76rem; }
+.rt-tr.is-breached { box-shadow: inset 3px 0 0 var(--danger); }
+.rt-search { border-radius: var(--radius-sm) !important; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 99px; border: 1px solid transparent; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.prio-high { background: var(--ink); color: #fff; }
+.prio-medium { background: #e9e4dc; color: var(--ink); }
+.prio-low { border-color: #bdb4a8; color: var(--ink-soft); }
+.status-new { border-color: var(--accent); color: #1f4467; }
+.status-assigned { background: var(--accent-soft); color: #1f4467; }
+.status-inprogress { background: var(--accent); color: #fff; }
+.status-resolved { background: #e9e4dc; color: var(--ink); }
+.status-closed { background: #f1eee8; color: var(--ink-soft); }
+.sla-breached { background: var(--danger); color: #fff; }
+.sla-at_risk { border-color: var(--ink); color: var(--ink); }
+.sla-on_track { background: var(--accent-soft); color: #1f4467; }
+.sla-met, .sla-no_policy { color: var(--ink-soft); border-color: var(--line); }
+.rt-pagination { padding-top: 10px; font-size: .8rem; }
+.rt-page-button { min-width: 32px; height: 32px; margin: 0 2px; border-radius: var(--radius-sm) !important; transition: background-color var(--dur-micro) var(--ease-out); }
+.rt-page-button-current { background: var(--accent) !important; color: #fff; font-weight: 600; }
+
+/* ---------- toasts ---------- */
+#shiny-notification-panel { right: 16px; bottom: 16px; width: min(320px, calc(100vw - 32px)); }
+.shiny-notification { opacity: 1; padding: 12px 36px 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); box-shadow: 0 10px 30px rgba(60, 45, 25, .18); font-size: .85rem; animation: toast-in var(--dur-panel) var(--ease-out); }
+.shiny-notification-error { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger), 0 10px 30px rgba(60, 45, 25, .18); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .loadable.is-loading::after { background-image: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

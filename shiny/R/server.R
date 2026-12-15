@@ -13,11 +13,21 @@ app_server <- function(input, output, session) {
     invisible(TRUE)
   }
 
+  db_down <- reactiveVal(FALSE)
+
   observe({
     invalidateLater(60000)
     input$refresh
-    isolate(tryCatch(reload(), error = function(e) {
+    input$retry
+    isolate(tryCatch({
+      reload()
+      db_down(FALSE)
+      removeNotification("db_error")
+    }, error = function(e) {
       message("Falha ao ler o banco: ", conditionMessage(e))
+      db_down(TRUE)
+      showNotification("Erro de conexão com o banco de dados. Verifique se o PostgreSQL está no ar.",
+        id = "db_error", type = "error", duration = NULL)
     }))
   })
 
@@ -38,6 +48,62 @@ app_server <- function(input, output, session) {
     f
   })
   filtered <- reactive(apply_filters(tickets(), filters()))
+
+  clear_filter <- function(key) {
+    if (key == "period") {
+      shinyWidgets::updateRadioGroupButtons(session, "period", selected = "all")
+    } else if (key == "breach_only") {
+      update_switch("breach_only", value = FALSE)
+    } else {
+      updateSelectInput(session, key, selected = "")
+    }
+  }
+  clear_all <- function() for (key in names(default_filters())) clear_filter(key)
+
+  observeEvent(input$remove_filter, {
+    if (input$remove_filter %in% names(default_filters())) clear_filter(input$remove_filter)
+  })
+  observeEvent(input$clear_all, clear_all())
+  observeEvent(input$clear_empty, clear_all())
+
+  chip_text <- function(key, value) {
+    switch(key,
+      priority = paste("Prioridade:", label_of(value, PRIORITY_LABEL)),
+      category = paste("Categoria:", label_of(value, CATEGORY_LABEL)),
+      status = paste("Status:", label_of(value, STATUS_LABEL)),
+      agent = paste("Analista:", value),
+      period = paste("Período:", value, "dias"),
+      breach_only = "Só fora do SLA")
+  }
+
+  output$chips <- renderUI({
+    active <- active_filters(filters())
+    if (!length(active)) return(NULL)
+    div(class = "chips", role = "group", `aria-label` = "Filtros ativos",
+      lapply(names(active), function(key) {
+        text <- chip_text(key, active[[key]])
+        tags$span(class = "chip", text,
+          tags$button(type = "button", `data-remove` = key, `aria-label` = paste("Remover filtro", text), "×"))
+      }),
+      actionLink("clear_all", "Limpar tudo"))
+  })
+
+  # Avisa só quando o usuário muda um filtro, não no carregamento
+  last_filters <- reactiveVal(NULL)
+  observe({
+    now <- filters()
+    before <- isolate(last_filters())
+    if (!is.null(before) && !identical(before, now)) {
+      showNotification("Filtros aplicados", id = "filters_toast", duration = 2.5)
+    }
+    last_filters(now)
+  })
+
+  observe({
+    state <- if (db_down() && is.null(snapshot())) "error"
+      else if (!is.null(snapshot()) && !nrow(filtered())) "empty" else "ok"
+    session$sendCustomMessage("state", state)
+  })
   overview <- reactive(overview_metrics(filtered(), history()))
 
   observeEvent(input$nav, {
@@ -49,6 +115,11 @@ app_server <- function(input, output, session) {
   output$badge_breach <- renderText(overview()$open_breached)
 
   output$data_status <- renderUI({
+    if (db_down()) {
+      return(tagList(
+        p(class = "status-line", span(class = "dot is-down"), "Sem conexão"),
+        p(class = "status-sub", "Última carga: sem registro")))
+    }
     req(read_at())
     tagList(
       p(class = "status-line", span(class = "dot"), paste(nrow(tickets()), "tickets")),
@@ -56,6 +127,10 @@ app_server <- function(input, output, session) {
       p(class = "status-sub", paste("Banco lido às", local_time(read_at(), "%H:%M")))
     )
   })
+
+  help_tip <- function(text) {
+    tooltip(tags$button(type = "button", class = "help", `aria-label` = "Como é calculado", "?"), text)
+  }
 
   kpi <- function(label, value, help = NULL, alert = FALSE) {
     div(class = paste("kpi", if (alert) "is-alert"),
@@ -69,9 +144,9 @@ app_server <- function(input, output, session) {
       kpi("Chamados", num(o$total)),
       kpi("Abertos", num(o$open)),
       kpi("SLA vencido", num(o$open_breached), alert = o$open_breached > 0),
-      kpi("MTTR", num(o$mttr, " h")),
-      kpi("FRT", num(o$frt, " h")),
-      kpi("Conformidade SLA", num(o$compliance, "%")))
+      kpi("MTTR", num(o$mttr, " h"), help_tip("Média de horas entre a abertura e a resolução dos chamados resolvidos ou fechados.")),
+      kpi("FRT", num(o$frt, " h"), help_tip("Média de horas do primeiro Novo ao primeiro Em andamento, usando o histórico.")),
+      kpi("Conformidade SLA", num(o$compliance, "%"), help_tip("Chamados resolvidos ou fechados dentro do prazo sobre todos os resolvidos com política de SLA.")))
   })
 
   output$kpis_sla <- renderUI({

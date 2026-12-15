@@ -32,6 +32,7 @@
     if (!item) return;
     $$('.nav-item').forEach((el) => el.removeAttribute('aria-current'));
     item.setAttribute('aria-current', 'page');
+    content.dataset.view = view;
     $('#view-title').textContent = item.dataset.label;
     $('#filters').hidden = view === 'methodology';
     placeIndicator();
@@ -110,6 +111,49 @@
       focusSearch();
     } else if (event.key === 'Escape' && shell.classList.contains('is-open')) {
       setDrawer(false);
+    }
+  });
+
+  /* ---------- chips ---------- */
+  document.addEventListener('click', (event) => {
+    const remove = event.target.closest('[data-remove]');
+    if (remove) Shiny.setInputValue('remove_filter', remove.dataset.remove, { priority: 'event' });
+  });
+
+  /* ---------- vazio e erro ---------- */
+  Shiny.addCustomMessageHandler('state', (state) => {
+    const block = $('#state');
+    block.hidden = state === 'ok';
+    block.dataset.state = state;
+    content.classList.toggle('has-state', state !== 'ok');
+    if (state === 'error') $$('.loadable').forEach((el) => el.classList.remove('is-loading'));
+  });
+
+  /* ---------- skeleton, fade e contagem ---------- */
+  function countUp(el) {
+    const match = el.textContent.trim().match(/^([\d.]+(?:,(\d+))?)(.*)$/);
+    if (!match || reduced.matches) return;
+    const [final, target, decimals = '', suffix] = [el.textContent, Number(match[1].replace(/\./g, '').replace(',', '.')), match[2], match[3]];
+    const format = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: decimals.length, maximumFractionDigits: decimals.length });
+    const start = performance.now();
+    const frame = (now) => {
+      const p = Math.min((now - start) / 400, 1);
+      el.textContent = p < 1 ? format.format(target * (1 - (1 - p) ** 3)) + suffix : final;
+      if (p < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  const counted = new Set();
+  window.jQuery(document).on('shiny:value shiny:error', (event) => {
+    const box = event.target.closest && event.target.closest('.loadable');
+    if (!box) return;
+    const first = box.classList.contains('is-loading');
+    box.classList.remove('is-loading', 'is-fresh');
+    if (!first) { void box.offsetWidth; box.classList.add('is-fresh'); }
+    if (event.type === 'shiny:value' && event.target.id.startsWith('kpis_') && !counted.has(event.target.id)) {
+      counted.add(event.target.id);
+      // o HTML dos KPIs entra depois deste evento
+      setTimeout(() => event.target.querySelectorAll('[data-count]').forEach(countUp), 0);
     }
   });
 

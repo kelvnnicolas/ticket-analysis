@@ -74,22 +74,29 @@ panel_card <- function(title, ..., wide = FALSE) {
   tags$section(class = paste("panel", if (wide) "wide"), tags$h2(title), ...)
 }
 
-plot_box <- function(id, height = "280px") plotly::plotlyOutput(id, height = height)
+# Placeholder com shimmer até a primeira renderização (removido pelo supportops.js)
+loadable <- function(output, height) {
+  div(class = "loadable is-loading", style = paste0("--h:", height), output)
+}
+
+plot_box <- function(id, height = "280px") loadable(plotly::plotlyOutput(id, height = height), height)
+table_box <- function(id) loadable(reactable::reactableOutput(id), "320px")
+kpi_box <- function(id) loadable(uiOutput(id), "92px")
 
 view_panels <- function() {
   navset_hidden(
     id = "views",
     nav_panel_hidden("overview",
-      uiOutput("kpis_overview"),
+      kpi_box("kpis_overview"),
       div(class = "grid",
         panel_card("Abertura e resolução por semana", plot_box("chart_trend"), wide = TRUE),
         panel_card("Chamados por status", plot_box("chart_status")),
         panel_card("Chamados por prioridade", plot_box("chart_priority")))),
     nav_panel_hidden("sla",
-      uiOutput("kpis_sla"),
+      kpi_box("kpis_sla"),
       div(class = "grid",
         panel_card("Conformidade por prioridade", plot_box("chart_compliance"), wide = TRUE),
-        panel_card("Fila por prazo", reactable::reactableOutput("tbl_queue"), wide = TRUE))),
+        panel_card("Fila por prazo", table_box("tbl_queue"), wide = TRUE))),
     nav_panel_hidden("categories",
       div(class = "grid",
         panel_card("Volume por categoria", plot_box("chart_category")),
@@ -97,11 +104,11 @@ view_panels <- function() {
         panel_card("Problemas mais frequentes", plot_box("chart_issues"), wide = TRUE))),
     nav_panel_hidden("tickets",
       div(class = "grid",
-        panel_card("Chamados", reactable::reactableOutput("tbl_tickets"), wide = TRUE))),
+        panel_card("Chamados", table_box("tbl_tickets"), wide = TRUE))),
     nav_panel_hidden("agents",
       div(class = "grid",
         panel_card("Volume por analista", plot_box("chart_agent"), wide = TRUE),
-        panel_card("Desempenho por analista", reactable::reactableOutput("tbl_agents"), wide = TRUE))),
+        panel_card("Desempenho por analista", table_box("tbl_agents"), wide = TRUE))),
     nav_panel_hidden("methodology", methodology())
   )
 }
@@ -117,6 +124,20 @@ methodology <- function() {
       tags$li("Conformidade: resolvidos dentro do prazo sobre todos os resolvidos com política.")
     ),
     tags$p("Os dados são sintéticos e vêm do PostgreSQL do SupportOps.")
+  )
+}
+
+# Tela sem resultado ou sem banco; qual texto aparece é decidido pelo supportops.js
+state_block <- function() {
+  div(class = "state", id = "state", hidden = NA,
+    div(class = "state-empty",
+      icon("inbox"),
+      p("Nenhum ticket encontrado com esses filtros"),
+      actionButton("clear_empty", "Limpar filtros", class = "btn-primary btn-sm")),
+    div(class = "state-error",
+      icon("plug"),
+      p("Não foi possível conectar ao banco de dados"),
+      actionButton("retry", "Tentar de novo", class = "btn-primary btn-sm"))
   )
 }
 
@@ -146,6 +167,8 @@ app_ui <- function() {
           tags$h1(id = "view-title", VIEWS$overview$title)
         ),
         filter_bar(),
+        uiOutput("chips"),
+        state_block(),
         view_panels()
       )
     ),
