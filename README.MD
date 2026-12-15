@@ -66,6 +66,41 @@ backend/venv/bin/python -m pytest backend/tests -c backend/pytest.ini
 
 [API e desenvolvimento](docs/api.md) · [Modelo de dados](docs/data-model.md) · [Decisões técnicas](docs/decisions.md) · [Checklist de evolução](CHECKLIST.md)
 
+## UI & Design
+
+Além do painel operacional, o repositório tem um painel analítico em R/Shiny, em [`shiny/`](shiny/). Ele só lê o banco e repete as regras de SLA e métricas da API.
+
+![Painel analítico em Shiny com menu lateral translúcido, filtros, indicadores e gráficos](docs/img/shiny-desktop.png)
+
+Com o banco da demo no ar, na raiz do repositório (R 4.5):
+
+```bash
+Rscript shiny/install.R
+Rscript -e 'shiny::runApp("shiny", launch.browser = TRUE)'
+```
+
+A conexão usa `SUPPORTOPS_DB_HOST`, `_PORT`, `_USER`, `_PASSWORD` e `_NAME`; sem elas, lê os `POSTGRES_*` do `.env` e conecta em `127.0.0.1:5435`. Testes: `Rscript shiny/tests/test_logic.R` (sem banco) e `Rscript shiny/tests/test_parity.R` (compara os números com a API no ar).
+
+| Componente | Comportamento |
+| --- | --- |
+| Menu lateral | Seis visões, badges de abertos e de SLA vencido, busca por número ou tela (`Ctrl+K` / `⌘K`), modo só ícones; no celular vira gaveta |
+| Filtros | Prioridade, categoria, status, analista, período (7d, 30d, 90d, tudo) e só fora do SLA, com chips removíveis |
+| Estados | Skeleton na carga, tela vazia com limpeza de filtros, erro de conexão com nova tentativa e avisos no canto |
+| Chamados | Tabela com pílulas, detalhe em painel lateral com histórico e exportação CSV |
+| Ajuda | Tooltips em MTTR, FRT e conformidade, popover com a conta da conformidade e accordion de metodologia |
+
+Decisões de motion:
+
+- Indicador do menu desliza em 280 ms (`cubic-bezier(.2,.8,.2,1)`); micro-interações em 150 ms; painéis em 250 ms; nada passa de 400 ms.
+- Animam-se `opacity` e `transform`; a largura do menu é a exceção, e o fim dela redimensiona os gráficos.
+- A troca de filtro faz um fade em CSS nos gráficos, sem animar os dados do plotly; os KPIs contam só na primeira carga.
+- `prefers-reduced-motion` desliga transições, shimmer e contagem.
+- `backdrop-filter` só no menu, com fundo sólido onde não há suporte. Uma cor de destaque; vermelho apenas para SLA vencido e erro.
+
+Limites: os dados não registram a data da carga, então o rodapé mostra quando o banco foi lido. O período conta a partir do chamado mais recente. No celular, as tabelas rolam na horizontal.
+
+[Celular](docs/img/shiny-mobile.png) · [menu no celular](docs/img/shiny-mobile-menu.png) · [detalhe do chamado](docs/img/shiny-detalhe.png)
+
 ## Origem do projeto
 
 O SupportOps, antes **IT Support Ticket Analysis**, começou com [uma análise exploratória em R](script.R) dos [200 chamados simulados](data/tickets.csv). A análise de categorias e tempos de resolução evoluiu para uma fila operacional de incidentes. Para reproduzir a etapa inicial, abra `ticket-analysis.Rproj` no RStudio e execute `script.R` com `tidyverse` e `lubridate`. Os resultados históricos estão em [charts/](charts/).
