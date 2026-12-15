@@ -1,7 +1,7 @@
 # HANDOFF — SupportOps (ex-"IT Support Ticket Analysis")
 
 > Prompt de continuidade para o agente que vai assumir o projeto.
-> Repositório `github.com/kelvnnicolas/ticket-analysis`. Revisão da V5.1 em 14/dez/2026.
+> Repositório `github.com/kelvnnicolas/ticket-analysis`. Atualizado em 15/dez/2026, com a V5.1 e o painel Shiny mergeados na `main`.
 
 ---
 
@@ -36,11 +36,12 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 
 ---
 
-## 2. STATUS (estado real do repo em 14/dez/2026)
+## 2. STATUS (estado real do repo em 15/dez/2026)
 
 ### Stack
 - **Banco:** PostgreSQL 15 (Docker) — `supportops_db` na porta **5435**, `supportops_db_test` na **5436** (tmpfs)
 - **Backend:** FastAPI + SQLAlchemy 2.0.x (teto `<2.1`, porque o projeto usa psycopg2) + Pydantic v2 — container `supportops_api` na porta **8010**
+- **Painel analítico em R/Shiny:** `shiny/`, só leitura no banco, SLA e métricas reimplementados em R e conferidos com a API por `shiny/tests/test_parity.R`. Rodar: `Rscript shiny/install.R` e `Rscript -e 'shiny::runApp("shiny")'` na raiz.
 - **Analytics:** Python/Pandas (`analytics/pipeline.py`, com `extraction/`, `transformation/`, `metrics/`)
 - **Legado V0:** `script.R` + `charts/*.png` (manter intacto: é o histórico reproduzível)
 - **Subir a demo:** `docker compose up -d --build --wait api` → painel `/ui`, docs `/docs`. O banco de testes é iniciado separadamente.
@@ -54,8 +55,9 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 | V3 | API REST: CRUD, paginação, filtros, bloco SLA, health check | ✅ |
 | V4 | Máquina de estados do ciclo de vida + histórico + motor de SLA (`on_track` / `at_risk` ≥80% / `breached` / `met`) | ✅ |
 | V5 | Painel web servido pela API: KPIs, gráficos SVG, backlog, tabela com filtros, registro manual de incidente | ✅ |
-| V5.1 | README, `.env`, print do painel, instalação em banco vazio, gerador e CI | ✅ na branch `feat/v5.1-vitrine`. O GitHub Actions passou no commit `5f1ac16`. |
-| V5.1 | Apresentação para recrutadores e clientes, roteiro de incidente de VPN e exercícios de Jira Service Management e ServiceNow ITSM | Validados localmente e documentados no [guia ITSM](docs/itsm-demo.md). |
+| V5.1 | README, `.env`, print do painel, instalação em banco vazio, gerador e CI | ✅ mergeada na `main` (PR 1). |
+| V5.1 | Apresentação para recrutadores e clientes, roteiro de incidente de VPN e exercícios de Jira Service Management e ServiceNow ITSM | Validados localmente e documentados no [guia ITSM](docs/itsm-demo.md). O post ainda não foi publicado. |
+| V5.2 | Painel analítico em Shiny: menu de vidro, filtros com chips, detalhe do chamado, exportação CSV | ✅ mergeada na `main` (PR 2). Seção "UI & Design" no README. |
 | V6 | Automação n8n: notificações e alertas proativos | ⬜ |
 | V7 | IA: classificação de ticket e sugestão de resolução | ⬜ |
 | V8 | Produção: CI/CD, migrations versionadas, observabilidade | ⬜ |
@@ -69,7 +71,7 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 - entidades: `/customers` etc.
 
 ### Testes
-55 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose).
+55 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose). No Shiny: `shiny/tests/test_logic.R` (sem banco) e `shiny/tests/test_parity.R` (compara com a API no ar). Os testes em R rodam só localmente.
 
 ### Dívidas técnicas conhecidas
 1. **CI sem lint nem cobertura:** o workflow `tests` roda só o pytest e um teste de fumaça.
@@ -78,18 +80,21 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 4. **API sem autenticação:** o Compose padrão publica as portas em `127.0.0.1`. A demo destina-se à instalação local.
 5. **Indicadores:** o pipeline em lote e o painel têm populações diferentes quando há chamados sem agente ou sem SLA. A [referência de métricas](docs/metrics.md) explicita a diferença.
 6. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR).
-7. **Laboratórios externos:** os roteiros de Jira Service Management e ServiceNow foram conferidos na documentação oficial. A execução nos produtos depende de acesso a ambientes de laboratório.
+7. **CI sem testes em R:** o workflow não instala R, então `shiny/tests/` não roda no GitHub Actions.
+8. **Shiny sem data de carga:** o banco não registra quando os dados entraram; o rodapé mostra só a hora da leitura. Não verificado: Safari, celular real, leitor de tela e o fundo sem `backdrop-filter`.
+9. **Laboratórios externos:** os roteiros de Jira Service Management e ServiceNow foram conferidos na documentação oficial. A execução nos produtos depende de acesso a ambientes de laboratório.
 
 ---
 
 ## 3. NEXT MOVE
 
-### Passo 1: publicar a V5.1 ← começar aqui
-- [ ] Publicar as alterações da revisão em `feat/v5.1-vitrine` e abrir PR para `main` com autorização do autor.
-- [ ] Conferir o workflow `tests` no novo commit e a renderização do README e do diagrama Mermaid no GitHub.
-- [ ] Publicar o post de `docs/portfolio/v5.1.md`.
+### Passo 1: fechar a vitrine ← começar aqui
+- [x] V5.1 e painel Shiny mergeados na `main` (PR 1 e PR 2), CI verde.
+- [ ] Conferir a renderização do README e do diagrama Mermaid no GitHub.
+- [ ] Rodar o gerador (`--replace`) e publicar o post de `docs/portfolio/v5.1.md`.
+- [ ] Opcional: rodar `shiny/tests/` no CI.
 
-**Aceite:** CI verde, README com print e painel com backlog e SLAs em risco.
+**Aceite:** README com os prints do painel web e do Shiny e fila com SLAs em risco.
 
 ### Passo 2: V6 Automação (n8n)
 - [ ] Adicionar `n8n` ao `docker-compose.yml` (perfil `automation`, para não pesar o setup básico).

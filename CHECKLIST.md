@@ -2,7 +2,7 @@
 
 ## Resumo do Estado Atual
 
-**Revisão V5.1** · Branch `feat/v5.1-vitrine` · [Repositório](https://github.com/kelvnnicolas/ticket-analysis)
+**Revisão V5.2** · Branch `main` · [Repositório](https://github.com/kelvnnicolas/ticket-analysis)
 
 [Instalação e demo](README.MD#rode-a-demo) · [Validação técnica](docs/project-audit.md#validação-da-v51) · [Guia ITSM](docs/itsm-demo.md)
 
@@ -18,7 +18,8 @@
 | **V3** | REST API FastAPI (CRUD tickets, entidades, analytics ao vivo, health check, CORS, config pydantic-settings) | ✅ `backend/app/` |
 | **V4** | Lifecycle (máquina de estados + validação 409), SLA engine (on_track/at_risk/breached/met + filtro SQL), histórico, migration | ✅ `backend/app/services/`, `database/migrations/01_v4_lifecycle.sql` |
 | **V5** | Dashboard web servido pela API em `/ui` (KPIs, 4 gráficos SVG, backlog, tabela filtrada, formulário manual, modal de transição) | ✅ `backend/app/static/` |
-| **V5.1** | Instalação limpa, CI, demo com 15 chamados abertos e material de portfólio | [README](README.MD) e [roteiro de apresentação](docs/portfolio/v5.1.md) |
+| **V5.1** | Instalação limpa, CI, demo com 15 chamados abertos e material de portfólio | ✅ [README](README.MD) e [roteiro de apresentação](docs/portfolio/v5.1.md) |
+| **V5.2** | Painel analítico em R/Shiny, só leitura, com paridade de números com a API | ✅ `shiny/`, seção "UI & Design" do README |
 
 ---
 
@@ -27,7 +28,7 @@
 | Item | Detalhe |
 |------|---------|
 | **Containerização** | `backend/Dockerfile` + `api` no `docker-compose.yml` com `restart: unless-stopped` |
-| **Testes** | 55 testes (pytest): lifecycle, SLA, CRUD, analytics, UI, banco novo, gerador; banco de testes isolado `db-test` na porta 5436 |
+| **Testes** | 55 testes (pytest) mais testes em R no `shiny/tests/` (rodam só localmente): lifecycle, SLA, CRUD, analytics, UI, banco novo, gerador; banco de testes isolado `db-test` na porta 5436 |
 | **SQLAlchemy** | Fixado em `<2.1` (evita troca automática para driver psycopg v3) |
 | **CI** | GitHub Actions executa pytest e um teste de fumaça com Compose |
 | **Docs** | Referência da API, definições das métricas, demo de VPN e exercícios em Jira Service Management e ServiceNow |
@@ -55,12 +56,14 @@
 6. **Logs estruturados** — usa `logging.basicConfig`; V8 deve adotar JSON log + correlation ID.
 7. **CI/CD** — testes no GitHub Actions desde a V5.1; deploy continua manual.
 8. **Performance** — índices criados na migration, mas sem `EXPLAIN ANALYZE` de consultas críticas (analytics em tabelas grandes).
-9. **Painel** — sem testes E2E (Playwright/Cypress); gráficos SVG não têm acessibilidade (aria-labels mínimos).
+9. **Painel** — o CI não roda os testes em R; sem testes E2E (Playwright/Cypress); gráficos SVG não têm acessibilidade (aria-labels mínimos).
 10. **Timezone** — `utcnow()` retorna naive UTC; avaliar `TIMESTAMPTZ` no Postgres para consistência global.
 
 ---
 
 ## 📋 Próximos Passos Recomendados (Ordem Sugerida)
+
+0. **Vitrine** — publicar o post da V5.1 e rodar o gerador antes de apresentar; avaliar os testes em R no CI.
 
 1. **Alembic** — inicializar a partir do schema atual; acrescentar lint ao workflow `test.yml`.
 2. **Auth mínima** — JWT simples (HS256) ou integração OIDC (Keycloak/Auth0) + middleware FastAPI.
@@ -85,6 +88,7 @@ ticket-analisys/
 │   ├── requirements.txt
 │   └── pytest.ini
 ├── charts/              # V0 — PNGs do R
+├── shiny/               # V5.2 — painel analítico em R/Shiny
 ├── data/                # V0 — tickets.csv
 ├── database/
 │   ├── init/            # V1 — schema + seed
