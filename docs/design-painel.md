@@ -11,31 +11,31 @@ O painel responde primeiro a uma pergunta: qual chamado já venceu ou vence em s
 | Direção | Ganho | Custo |
 | --- | --- | --- |
 | A. Tokens violeta do SaudeConecta | reconhecimento imediato entre projetos | aparência genérica; cor sem relação com suporte |
-| **B. Mesmo material, cor só para o SLA** (escolhida) | identidade própria e estados legíveis | a ligação entre projetos fica no material |
+| **B. Mesmo material, cor operacional** (escolhida) | identidade própria e estados legíveis | a ligação entre projetos fica no material |
 | C. Obsidian, do AdvPot | mudança pequena | quase sem neumorfismo |
 
 ## Regra de material
 
-- **Relevo (neumorfismo):** o que é fixo. Painel da fila, contadores, sulcos das réguas, campos e aba selecionada.
-- **Vidro:** o que flutua. Barra superior, barra inferior no celular, painel lateral, diálogo e aviso.
+- **Relevo (neumorfismo):** o que é fixo. As superfícies de dados têm um ressalto leve. Campos, régua de SLA e filtros selecionados têm um sulco.
+- **Vidro:** o que flutua. A borda e o reflexo da barra, do painel lateral, do diálogo e do aviso mostram a altura de cada camada.
 - Sem `backdrop-filter`, ou com transparência reduzida no sistema, o vidro vira fundo opaco.
 - Campos e controles têm borda visível. O relevo sozinho não delimita um controle.
 
 ## Assinatura
 
-- **Contadores da fila:** vencidos, em risco e em dia, cada um com a regra escrita embaixo. Um clique filtra a lista e o botão afunda. Substituíram o "horizonte de prazo" (eixo de tempo) em 14/12/2026: exigia decifrar posição e forma antes de agir.
-- **Régua de SLA:** sulco preenchido pelo prazo consumido, com a marca de risco em 80%.
+- **Contadores da fila:** vencidos, em risco e em dia ocupam uma superfície segmentada. Um clique filtra a lista e o segmento selecionado afunda. Quando há chamados sem política, aparece o filtro Sem SLA.
+- **Régua de SLA:** sulco preenchido pelo prazo consumido, com a marca de risco em 80%. O prazo, a situação do SLA e o status do chamado ficam disponíveis na mesma linha.
 
 ## Cor
 
-Neutros em cinza-aço. Vermelho, âmbar e verde aparecem só para o estado do SLA, sempre acompanhados de texto ou forma. A ação principal usa a própria cor do texto. Tema claro e escuro trocam apenas variáveis em `styles.css`.
+Cinza-aço nas superfícies. Vermelho, âmbar e verde identificam os estados do SLA com texto e formas. A ação principal, links e foco usam tons de aço azulado. Os temas claro e escuro usam os mesmos componentes e trocam os valores de cor em `styles.css`.
 
 ## Telas
 
-- **Fila:** total aberto, próximo vencimento, contadores e lista ordenada por prazo.
-- **Tickets:** filtros e tabela, que vira cartões abaixo de 720 px.
+- **Fila:** o próximo vencimento abre o chamado diretamente. A lista segue a ordem de prazo e deixa os chamados sem prazo ao final.
+- **Tickets:** busca visível, filtros avançados recolhíveis e tabela que vira cartões em telas de até 800 px.
 - **Indicadores:** conformidade, tempos, volume, carga e evolução semanal.
-- **Detalhe e novo incidente:** painel lateral. **Mudança de status:** diálogo.
+- **Detalhe e novo incidente:** painel lateral em tela ampla e painel de largura integral em telas de até 560 px. A ação de status fica acima do histórico e abre o diálogo de transição.
 
 ## Erros
 

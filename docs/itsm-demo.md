@@ -17,7 +17,7 @@ Use o [quickstart](../README.MD#rode-a-demo) para carregar a base e abra o [pain
 
 | Etapa | Ação e evidência esperada |
 | --- | --- |
-| 1. Priorizar | Em **Backlog atual**, encontre um chamado **Vencido** e outro **Em risco**. Em uma instalação limpa, logo após gerar a fila, o backlog tem 15 chamados, com 5 em cada estado de SLA aberto. Mostre a diferença entre tempo restante negativo e positivo. |
+| 1. Priorizar | Na lista **Chamados abertos**, encontre um chamado **Vencido** e outro **Em risco**. Em uma instalação limpa, logo após gerar a fila, o backlog tem 15 chamados, com 5 em cada estado de SLA aberto. Mostre a diferença entre tempo restante negativo e positivo. |
 | 2. Registrar | Em **Novo incidente**, use o título do cenário, categoria **Rede**, prioridade **Alta**, um agente e um solicitante fictícios. O detalhe mostra **Novo**, SLA **Em dia** e prazo de 24 h a partir da abertura. |
 | 3. Atender | No detalhe, selecione **Alterar status** e avance para **Atribuído** e para **Em andamento**. A nota `Suporte de rede investigando autenticação da VPN` aparece junto da transição. A entrada em **Em andamento** marca o início do atendimento usado no cálculo do indicador. |
 | 4. Resolver | Mova para **Resolvido** com a nota `Acesso restaurado. Solicitante confirmou login no sistema financeiro pela VPN.` Durante a demo, o detalhe mostra **Cumprido**, a data de resolução e o histórico atualizado. O chamado sai da fila aberta. |
