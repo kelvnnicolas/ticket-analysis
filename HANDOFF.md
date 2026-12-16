@@ -71,12 +71,12 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 - entidades: `/customers` etc.
 
 ### Testes
-55 testes pytest, incluindo `test_fresh_database.py` (banco novo criado pelos scripts do compose). No Shiny: `shiny/tests/test_logic.R` (sem banco) e `shiny/tests/test_parity.R` (compara com a API no ar). Os testes em R rodam só localmente.
+57 testes pytest passaram no checkout local, incluindo dois novos casos do gerador. No Shiny, `shiny/tests/test_logic.R` e `shiny/tests/test_parity.R` passaram localmente. [Evidências da revisão](docs/project-audit.md#validação-da-v52)
 
 ### Dívidas técnicas conhecidas
 1. **CI sem lint nem cobertura:** o workflow `tests` roda só o pytest e um teste de fumaça.
 2. **Migrations ad hoc:** sem ferramenta de versionamento (Alembic é o caminho natural). Cada migração nova precisa ser montada no `docker-compose.yml` para valer em banco novo; em volume já existente, é aplicada à mão.
-3. **Tickets abertos envelhecem:** os do gerador passam de `at_risk` para `breached`; rodar com `--replace` antes de uma demo.
+3. **Tickets abertos e histórico envelhecem:** os do gerador passam de `at_risk` para `breached`, e o histórico fica para trás. Rodar com `--replace --rebase-history` antes de uma demo.
 4. **API sem autenticação:** o Compose padrão publica as portas em `127.0.0.1`. A demo destina-se à instalação local.
 5. **Indicadores:** o pipeline em lote e o painel têm populações diferentes quando há chamados sem agente ou sem SLA. A [referência de métricas](docs/metrics.md) explicita a diferença.
 6. Painel e docs misturam PT e EN → definir padrão (sugestão: código e API em EN, docs e painel em PT-BR).
@@ -91,7 +91,9 @@ Papéis especializados. Um orquestrador decide quem age e na ordem. Se houver s�
 ### Passo 1: fechar a vitrine ← começar aqui
 - [x] V5.1 e painel Shiny mergeados na `main` (PR 1 e PR 2), CI verde.
 - [ ] Conferir a renderização do README e do diagrama Mermaid no GitHub.
-- [ ] Rodar o gerador (`--replace`) e publicar o post de `docs/portfolio/v5.1.md`.
+- [x] Gerador com `--replace --rebase-history` rodado em 15/12; repetir antes de cada apresentação.
+- [x] Revisar os textos de LinkedIn Projetos, GitHub About, GitHub Projects e post. [Material de portfólio](docs/portfolio/v5.1.md)
+- [ ] Publicar os textos de portfólio escolhidos.
 - [ ] Opcional: rodar `shiny/tests/` no CI.
 
 **Aceite:** README com os prints do painel web e do Shiny e fila com SLAs em risco.
