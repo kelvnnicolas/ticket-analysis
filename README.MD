@@ -16,7 +16,7 @@ Demonstração local com **200 chamados históricos simulados** e **15 chamados 
 | --- | --- |
 | **Qual chamado atender primeiro?** | Filtre a fila por vencidos, em risco ou em dia. A régua marca 80% do prazo consumido e o próximo vencimento abre o chamado diretamente. |
 | **O que já foi feito no incidente?** | No detalhe, confira o responsável, o prazo e o histórico de status com notas. A API valida cada transição, inclusive na reabertura. |
-| **Qual prioridade merece revisão?** | No cenário simulado, **54 de 74** chamados de alta prioridade ultrapassaram a meta de 24 h. O painel analítico permite investigar o recorte por período, prioridade e categoria. |
+| **Qual prioridade merece revisão?** | No cenário simulado, **54 dos 74** chamados de alta prioridade já resolvidos ultrapassaram a meta de 24 h. O painel analítico permite investigar o recorte por período, prioridade e categoria. |
 
 ## Rode a demo
 
